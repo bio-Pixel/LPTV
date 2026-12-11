@@ -187,6 +187,9 @@
   }
 
   try {
+    if (window.TVVodStore && window.TVVodStore.migratePollutedLibrary) {
+      window.TVVodStore.migratePollutedLibrary(storageKey);
+    }
     var stored = localStorage.getItem(storageKey);
     if (stored) { state = normalize(JSON.parse(stored)); }
   } catch (e) {
@@ -208,7 +211,7 @@
   }
 
   function record() {
-    if (!current || !ready) { return; }
+    if (!current || !ready || current.ephemeral) { return; }
     var k = TV.key(current);
     var h = historyItem(k);
     if (!h) {
@@ -1027,7 +1030,27 @@
       autoplayBlocked = true;
       wasRecovering = false;
       setPlaybackState('FAILED', reason);
-      say(reason + '。已尝试全部自动恢复与备用源，可点击重试或切换 VLC。');
+      if (current && current.kind === 'vod' && window.TVVodStore) {
+        window.TVVodStore.recordPlaybackAttempt({
+          seriesId: current.seriesId || '',
+          title: current.seriesTitle || current.name || '',
+          episodeName: current.episodeName || '',
+          provider: current.sourceName || current.group || '',
+          sourceKey: current.sourceKey || '',
+          ok: false,
+          errorCode: lastMediaErrorCode || 0,
+          errorStage: 'LOCAL_PLAYBACK',
+          reason: reason,
+          device: 'local'
+        });
+        if (current.sourceKey || current.sourceName) {
+          window.TVVodStore.reportSourceMetric(current.sourceKey || current.sourceName, current.seriesId || '', {
+            ok: false,
+            httpErrorCode: lastMediaErrorCode || 0
+          });
+        }
+      }
+      say(reason + '。已尝试全部自动恢复与备用源，可点击重试、换源或切换 VLC。');
       emit('exhausted', { reason: reason, diagnostics: getDiagnostics() });
     }
   }
@@ -1046,7 +1069,13 @@
           if (ticket !== loadTicket || !current) { return; }
           if (HlsLib && HlsLib.isSupported && HlsLib.isSupported()) {
             try {
-              hlsInstance = new HlsLib({ enableWorker: true, maxBufferLength: 20, maxMaxBufferLength: 40 });
+              var isVodHls = current && current.kind === 'vod';
+              hlsInstance = new HlsLib({
+                enableWorker: true,
+                maxBufferLength: isVodHls ? 30 : 12,
+                maxMaxBufferLength: isVodHls ? 60 : 24,
+                maxBufferHole: 0.5
+              });
               hlsInstance.on(HlsLib.Events.MANIFEST_PARSED, function () {
                 if (ticket !== loadTicket) { return; }
                 var pr = video.play();
@@ -1520,7 +1549,7 @@
   render();
 
   function remember() {
-    if (!current) { return; }
+    if (!current || current.ephemeral) { return; }
     try {
       localStorage.setItem('tv-last', JSON.stringify({ key: TV.key(current), url: current.urls[line] }));
     } catch (ignore) {}
@@ -1559,10 +1588,14 @@
       }
     },
     addMovie: function (item) {
-      state.items = TV.merge(state.items, [item]);
+      if (!item || item.ephemeral) { return item || null; }
+      var copy = {};
+      Object.keys(item).forEach(function (k) { copy[k] = item[k]; });
+      copy.userImported = true;
+      state.items = TV.merge(state.items, [copy]);
       save();
       render();
-      return state.items.filter(function (x) { return TV.key(x) === TV.key(item); })[0];
+      return state.items.filter(function (x) { return TV.key(x) === TV.key(copy); })[0];
     }
   };
 

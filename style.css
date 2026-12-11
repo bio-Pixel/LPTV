@@ -3656,3 +3656,116 @@ body.motion-reduced .btn-overlay:focus {
     text-align: center;
   }
 }
+
+
+/* =========================================================
+   HOME CONTINUE WATCHING STRIP & AGGREGATED VOD CARDS (v4.7)
+   ========================================================= */
+.home-continue-strip {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 22px;
+}
+.home-continue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.home-continue-heading {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: rgba(245, 245, 247, 0.85);
+}
+.home-continue-rail {
+  display: flex;
+  flex-direction: row;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.home-continue-card {
+  display: flex;
+  align-items: center;
+  min-width: 280px;
+  max-width: 340px;
+  margin-right: 12px;
+  padding: 10px;
+  border-radius: 16px;
+  background: rgba(28, 28, 32, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+.home-continue-card:focus {
+  outline: none;
+  border-color: #ff9f0a;
+  box-shadow: 0 0 0 2px rgba(255, 159, 10, 0.35);
+}
+.home-continue-poster {
+  width: 54px;
+  height: 76px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+  margin-right: 10px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.home-continue-poster-ph {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+}
+.home-continue-body {
+  flex: 1;
+  min-width: 0;
+}
+.home-continue-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f5f5f7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-continue-meta {
+  font-size: 12px;
+  color: rgba(235, 235, 245, 0.72);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-continue-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  margin: 6px 0 8px;
+  overflow: hidden;
+}
+.home-continue-bar > span {
+  display: block;
+  height: 100%;
+  background: #ff9f0a;
+}
+.home-continue-actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+.home-continue-actions > button {
+  margin-right: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+}
+.poster-del-chip {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  background: rgba(255, 69, 58, 0.2);
+  color: #ff9f9a;
+  border: 1px solid rgba(255, 69, 58, 0.35);
+}

@@ -349,10 +349,77 @@
     };
   }
 
+  if (el('ui-cast-mode') && w.TVVodStore) {
+    el('ui-cast-mode').value = w.TVVodStore.getPlaybackMode();
+    el('ui-cast-mode').onchange = function () {
+      w.TVVodStore.setPlaybackMode(this.value);
+      if (el('tv-settings-status')) { el('tv-settings-status').textContent = '已更新默认电视投屏模式：' + this.options[this.selectedIndex].text; }
+    };
+  }
+  if (el('ui-disconnect-resume') && w.TVVodStore) {
+    el('ui-disconnect-resume').value = w.TVVodStore.getDisconnectResumeMode();
+    el('ui-disconnect-resume').onchange = function () {
+      w.TVVodStore.setDisconnectResumeMode(this.value);
+      if (el('tv-settings-status')) { el('tv-settings-status').textContent = '已更新断开投屏后的本机续播行为'; }
+    };
+  }
+  if (el('ui-web-reload')) {
+    el('ui-web-reload').onclick = function () {
+      if (w.PanHomeTVNative && w.PanHomeTVNative.reloadPage) {
+        w.PanHomeTVNative.reloadPage();
+        return;
+      }
+      w.location.reload();
+    };
+  }
+  if (el('ui-web-clear-cache')) {
+    el('ui-web-clear-cache').onclick = function () {
+      var note = el('ui-web-cache-note');
+      if (w.PanHomeTVNative && w.PanHomeTVNative.clearWebCache) {
+        w.PanHomeTVNative.clearWebCache();
+        return;
+      }
+      var tasks = [];
+      if (w.caches && w.caches.keys) {
+        tasks.push(w.caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return w.caches.delete(k); }));
+        }));
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        tasks.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (r) { return r.unregister(); }));
+        }));
+      }
+      var finish = function () {
+        if (note) { note.textContent = '已清理应用网页静态缓存（已保留全部收藏、观看历史、登录状态与片源配置），正在重新加载…'; }
+        w.setTimeout(function () { w.location.reload(); }, 400);
+      };
+      if (tasks.length && typeof Promise !== 'undefined' && Promise.all) {
+        Promise.all(tasks).then(finish, finish);
+      } else {
+        finish();
+      }
+    };
+  }
+  if (el('ui-web-reset-all')) {
+    el('ui-web-reset-all').onclick = function () {
+      if (w.confirm && !w.confirm('危险操作（第 1 次确认）：重置网页数据将清除本地收藏、观看历史、追剧清单、配对记录及设置，是否继续？')) { return; }
+      if (w.confirm && !w.confirm('二次确认：确定彻底重置全部本地网页数据吗？')) { return; }
+      if (w.PanHomeTVNative && w.PanHomeTVNative.resetAllWebData) {
+        w.PanHomeTVNative.resetAllWebData();
+        return;
+      }
+      try { w.localStorage.clear(); } catch (ignore) {}
+      try { w.sessionStorage.clear(); } catch (ignore) {}
+      w.location.reload();
+    };
+  }
+
   if (p.onStateChange) {
     p.onStateChange(function (type) {
       if (type === 'data' || type === 'play' || type === 'stop' || type === 'released') {
         renderHomeStatus();
+        if (w.TVCinema && w.TVCinema.renderHomeContinueShelf) { w.TVCinema.renderHomeContinueShelf(); }
       }
     });
   }
@@ -368,6 +435,7 @@
     enterPlayer: function () { if (c && c.enterMode) { c.enterMode('clean'); } },
     onExitPlayer: function () {
       renderHomeStatus();
+      if (w.TVCinema && w.TVCinema.renderHomeContinueShelf) { w.TVCinema.renderHomeContinueShelf(); }
       if (currentView === 'home') {
         if (w.TVArtwork && w.TVArtwork.onHomeShown) { w.TVArtwork.onHomeShown(); }
         if (el('launch-tv')) {

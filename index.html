@@ -190,6 +190,14 @@
         </div>
 
       </div>
+
+      <!-- Home Screen VOD Continue Watching Strip (hidden automatically when empty) -->
+      <div id="home-vod-continue-section" class="home-continue-strip glass-panel" hidden>
+        <div class="home-continue-head">
+          <span class="home-continue-heading">继续观看 · CONTINUE WATCHING</span>
+        </div>
+        <div id="home-vod-continue-rail" class="home-continue-rail"></div>
+      </div>
     </div>
 
   </section>
@@ -265,8 +273,10 @@
           <button type="button" class="glass-tab is-active" data-cinema-tab="trending" aria-pressed="true">热门推荐</button>
           <button type="button" class="glass-tab" data-cinema-tab="search" aria-pressed="false">搜索结果</button>
           <button type="button" class="glass-tab" data-cinema-tab="continue" aria-pressed="false">继续观看</button>
+          <button type="button" class="glass-tab" data-cinema-tab="watchlist" aria-pressed="false">我的追剧</button>
           <button type="button" class="glass-tab" data-cinema-tab="favorites" aria-pressed="false">我的收藏</button>
           <button type="button" class="glass-tab" data-cinema-tab="history" aria-pressed="false">观看历史</button>
+          <button type="button" id="cinema-clear-history" class="btn-glass-sm" style="margin-left:auto;">清空点播历史</button>
         </div>
         <label class="poster-toggle"><input type="checkbox" id="cinema-posters-toggle" checked> 加载封面海报</label>
       </div>
@@ -327,6 +337,7 @@
             <div class="btn-row">
               <button type="button" id="cd-play-btn" class="btn-glass btn-orange-outline">立即播放</button>
               <button type="button" id="cd-cast-main-btn" class="btn-glass btn-orange-outline">投屏到电视</button>
+              <button type="button" id="cd-watchlist-btn" class="btn-glass">+ 加入追剧</button>
               <button type="button" id="cd-fav-btn" class="btn-glass">☆ 收藏</button>
               <a id="cd-vlc-btn" class="button btn-glass" href="#">用 VLC 打开</a>
               <button type="button" id="cd-copy-btn" class="btn-glass" hidden>复制播放地址</button>
@@ -402,6 +413,31 @@
                 <option value="10">10 秒倒计时自动连播</option>
                 <option value="0">关闭自动连播</option>
               </select>
+            </div>
+            <div class="setting-row">
+              <label for="ui-cast-mode">电视投屏播放模式</label>
+              <select id="ui-cast-mode">
+                <option value="auto">自动（推荐）</option>
+                <option value="tv_direct">TV 原生直连</option>
+                <option value="lan_relay">局域网代理</option>
+                <option value="legacy_cast">传统 Cast</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="ui-disconnect-resume">断开投屏后本机行为</label>
+              <select id="ui-disconnect-resume">
+                <option value="paused">恢复最新剧集并保持暂停（推荐）</option>
+                <option value="play">恢复最新剧集并立即继续播放</option>
+              </select>
+            </div>
+            <div class="setting-row" style="flex-wrap:wrap;gap:8px;">
+              <label>网页缓存维护（保留登录、收藏、历史与源配置）</label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="ui-web-reload" class="btn-glass-sm">刷新网页</button>
+                <button type="button" id="ui-web-clear-cache" class="btn-glass-sm">清除网页缓存</button>
+                <button type="button" id="ui-web-reset-all" class="btn-glass-sm">重置网页数据</button>
+              </div>
+              <p id="ui-web-cache-note" class="hint" style="width:100%;margin:4px 0 0;font-size:12px;">说明：普通浏览器仅清理应用 Cache Storage 与 Service Worker 静态资源缓存；Android TV 内嵌 WebView 下同时清理 WebView 资源缓存，默认绝不删除 Cookie、收藏、观看历史与片源配置。</p>
             </div>
             <div class="setting-row">
               <label for="ui-artwork-interval">桌面动态海报轮播</label>
@@ -875,19 +911,20 @@
   <script src="catalog.js?v=20261210b"></script>
   <script src="resolver.js?v=1.2.1"></script>
   <script src="deletions.js"></script>
-  <script src="app.js?v=4.4.0"></script>
+  <script src="vod-store.js?v=4.7.0"></script>
+  <script src="app.js?v=4.7.0"></script>
   <script src="updater.js?v=3.0.0"></script>
   <script src="calendar.js?v=3.0.0"></script>
   <script src="weather.js?v=4.3.0"></script>
   <script src="libretv.js?v=3.4.0"></script>
   <script src="tv.js?v=4.3.1"></script>
-  <script src="vod-player.js?v=4.5.0"></script>
-  <script src="cinema.js?v=4.4.0"></script>
-  <script src="ui.js?v=4.3.0"></script>
+  <script src="vod-player.js?v=4.7.0"></script>
+  <script src="cinema.js?v=4.7.0"></script>
+  <script src="ui.js?v=4.7.0"></script>
   <script src="artwork.js?v=3.5.0"></script>
   <script src="voice-nlu.js?v=4.3.0"></script>
   <script src="cloud-remote.js?v=4.2.3"></script>
-  <script src="cast.js?v=4.6.0"></script>
+  <script src="cast.js?v=4.7.0"></script>
   <script src="keys.js?v=3.0.0"></script>
   <script src="pair.js?v=pair3"></script>
   <script src="movies.js?v=4.1.2"></script>

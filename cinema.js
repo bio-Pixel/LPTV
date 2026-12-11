@@ -458,16 +458,64 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  function formatRelTime(ts) {
+    if (!ts) { return ''; }
+    var diffMin = Math.floor((Date.now() - ts) / 60000);
+    if (diffMin < 1) { return '刚刚'; }
+    if (diffMin < 60) { return diffMin + ' 分钟前'; }
+    var diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) { return diffHr + ' 小时前'; }
+    return Math.floor(diffHr / 24) + ' 天前';
+  }
+
   function currentList() {
     var local = localVodItems();
-    var hist = player ? player.history() : [];
     var favs = player ? player.favorites() : [];
+    var store = w.TVVodStore;
 
     if (activeTab === 'continue') {
-      return hist.filter(function (h) { return h.key.indexOf('vod:') === 0 && h.time > 5; }).map(function (h) {
-        var item = local.filter(function (x) { return TV.key(x) === h.key; })[0];
-        return item ? { local: item, name: item.name, typeName: item.group, year: '', remarks: formatTime(h.time), sourceName: '续播' } : null;
-      }).filter(Boolean);
+      if (store && store.getContinueWatchingList) {
+        return store.getContinueWatchingList().map(function (r) {
+          var pct = (r.duration > 0 && r.time > 0) ? Math.min(99, Math.round((r.time / r.duration) * 100)) : 0;
+          return {
+            seriesProgress: r,
+            seriesId: r.seriesId,
+            name: r.title,
+            title: r.title,
+            poster: r.poster || '',
+            typeName: r.episodeName || ('第 ' + ((r.episodeIndex || 0) + 1) + ' 集'),
+            year: formatRelTime(r.updatedAt),
+            remarks: (r.time > 5 ? (formatTime(r.time) + (pct ? (' · ' + pct + '%') : '')) : '待续播'),
+            sourceName: r.sourceName || '在线影视',
+            vodId: r.vodId || '',
+            sourceKey: r.sourceKey || '',
+            sources: r.sources || []
+          };
+        });
+      }
+      return [];
+    }
+    if (activeTab === 'watchlist') {
+      if (store && store.loadWatchlist) {
+        return store.loadWatchlist().map(function (wItem) {
+          var badge = wItem.hasNewEpisodes ? '有新剧集' : (wItem.isCompleted ? '已完结' : '追剧中');
+          var epInfo = '看到第' + (wItem.watchedEpisodeNumber || 0) + '集' + (wItem.latestEpisodeCount ? (' / 更至' + wItem.latestEpisodeCount + '集') : '');
+          return {
+            watchlistItem: wItem,
+            seriesId: wItem.seriesId,
+            name: wItem.title,
+            title: wItem.title,
+            poster: wItem.poster || '',
+            typeName: badge,
+            year: wItem.year || '',
+            remarks: epInfo,
+            sourceName: (wItem.sourceCount || 1) + ' 个片源',
+            vodId: wItem.vodId || '',
+            sourceKey: wItem.sourceKey || ''
+          };
+        });
+      }
+      return [];
     }
     if (activeTab === 'favorites') {
       return local.filter(function (x) { return favs.indexOf(TV.key(x)) >= 0; }).map(function (item) {
@@ -475,10 +523,26 @@
       });
     }
     if (activeTab === 'history') {
-      return hist.filter(function (h) { return h.key.indexOf('vod:') === 0; }).map(function (h) {
-        var item = local.filter(function (x) { return TV.key(x) === h.key; })[0];
-        return item ? { local: item, name: item.name, typeName: item.group, year: '', remarks: h.time > 5 ? formatTime(h.time) : '已看', sourceName: '历史' } : null;
-      }).filter(Boolean);
+      if (store && store.getContinueWatchingList) {
+        return store.getContinueWatchingList().map(function (r) {
+          return {
+            seriesProgress: r,
+            seriesId: r.seriesId,
+            isHistoryCard: true,
+            name: r.title,
+            title: r.title,
+            poster: r.poster || '',
+            typeName: r.episodeName || ('第 ' + ((r.episodeIndex || 0) + 1) + ' 集'),
+            year: formatRelTime(r.updatedAt),
+            remarks: r.time > 5 ? formatTime(r.time) : '已看',
+            sourceName: r.sourceName || '历史',
+            vodId: r.vodId || '',
+            sourceKey: r.sourceKey || '',
+            sources: r.sources || []
+          };
+        });
+      }
+      return [];
     }
     return results;
   }
@@ -511,10 +575,11 @@
         empty.hidden = false;
         var emptyText = el('cinema-empty-text');
         if (emptyText) {
-          if (activeTab === 'continue') { emptyText.textContent = '暂无正在续播的影片。观看影片后会自动保存播放进度。'; }
+          if (activeTab === 'continue') { emptyText.textContent = '暂无正在续播的影片。观看影片后会自动按电视剧聚合保存进度。'; }
+          else if (activeTab === 'watchlist') { emptyText.textContent = '暂无追剧清单。在影片详情页点击「+ 加入追剧」即可追踪更新。'; }
           else if (activeTab === 'favorites') { emptyText.textContent = '暂无收藏的影视内容。打开影片详情点按「收藏」即可加入。'; }
           else if (activeTab === 'history') { emptyText.textContent = '暂无影视观看记录。'; }
-          else { emptyText.textContent = '输入片名搜索 LibreTV 已授权片源（默认：红牛资源）或切换至「热门推荐」。'; }
+          else { emptyText.textContent = '输入片名搜索 LibreTV 已授权片源（默认聚合四源）或切换至「热门推荐」。'; }
         }
       }
       if (pager) { pager.hidden = true; }
@@ -559,8 +624,24 @@
 
       var meta = d.createElement('span');
       meta.className = 'poster-sub';
-      meta.textContent = [item.year, item.remarks, item.sourceName].filter(Boolean).join(' · ') || '点播';
+      var srcBadge = item.sourceCount > 1 ? ('聚合 ' + item.sourceCount + ' 源') : (item.sourceName || '点播');
+      meta.textContent = [item.year, item.remarks, srcBadge].filter(Boolean).join(' · ') || '点播';
       card.appendChild(meta);
+
+      if (item.isHistoryCard && item.seriesId) {
+        var delBtn = d.createElement('span');
+        delBtn.className = 'poster-del-chip';
+        delBtn.textContent = '删除';
+        delBtn.onclick = function (ev) {
+          if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+          if (w.TVVodStore && w.TVVodStore.deleteHistoryItem) {
+            w.TVVodStore.deleteHistoryItem(item.seriesId);
+            renderGrid();
+            renderHomeContinueShelf();
+          }
+        };
+        card.appendChild(delBtn);
+      }
 
       card.onclick = function () { openDetail(item); };
       grid.appendChild(card);
@@ -626,9 +707,16 @@
         });
         renderSourceBar();
 
-        results = localMatches.concat(remoteItems || []);
+        var rawRemote = remoteItems || [];
+        var aggregated = (w.TVVodStore && w.TVVodStore.aggregateSearchResults)
+          ? w.TVVodStore.aggregateSearchResults(rawRemote).map(function (g) {
+              g.name = g.title;
+              return g;
+            })
+          : rawRemote;
+        results = localMatches.concat(aggregated);
         renderGrid();
-        var note = '共找到 ' + results.length + ' 条结果';
+        var note = '共找到 ' + results.length + ' 部聚合影片（来自 ' + rawRemote.length + ' 条源结果）';
         if (failures && failures.length) {
           note += '（' + failures.length + ' 个源超时或异常，其余源正常）';
         }
@@ -667,21 +755,33 @@
     }
 
     if (!adapter) { return; }
-    // Group same-title matches across all searched sources for 1-click source switching without re-searching
-    var siblings = results.filter(function (r) { return !r.local && r.name === item.name; });
-    currentVodMatches = siblings.length > 1 ? siblings : [item];
+    // If opened from Continue Watching / History / Watchlist without vodId, resolve via search automatically
+    if (!item.vodId && (item.seriesProgress || item.watchlistItem)) {
+      openTrendingDetail({ title: item.name || item.title, cover: item.poster || '' });
+      return;
+    }
+    // Use pre-aggregated multi-provider sources[] directly (no duplicate search!)
+    if (Array.isArray(item.sources) && item.sources.length > 0) {
+      currentVodMatches = item.sources.slice();
+    } else {
+      var siblings = results.filter(function (r) { return !r.local && r.name === item.name; });
+      currentVodMatches = siblings.length > 1 ? siblings : [item];
+    }
+    var primaryMatch = currentVodMatches[0] || item;
     var preserve = currentVodMatches.length > 1;
     if (preserve) {
-      renderVodMatchChips(currentVodMatches, (item.sourceKey || '') + ':' + item.vodId, { title: item.name, poster: item.poster });
+      renderVodMatchChips(currentVodMatches, (primaryMatch.sourceKey || '') + ':' + primaryMatch.vodId, { title: item.name, poster: item.poster });
     }
-    setStatus('正在加载《' + item.name + '》（' + item.sourceName + '）剧集与直连线路…');
-    adapter.getDetail(item, function (err, detail, code) {
+    setStatus('正在加载《' + item.name + '》（' + (primaryMatch.sourceName || item.sourceName || '片源') + '）剧集与直连线路…');
+    adapter.getDetail(primaryMatch, function (err, detail, code) {
       updateConnectionBanner();
       if (err) {
         setStatus(err, true);
         if (code === 401 && el('cinema-auth-box')) { el('cinema-auth-box').hidden = false; }
         return;
       }
+      if (item.poster && !detail.poster) { detail.poster = item.poster; }
+      if (item.seriesId) { detail.seriesId = item.seriesId; }
       setStatus('');
       showDetailModal(detail, preserve);
     });
@@ -690,8 +790,19 @@
   function showDetailModal(detail, preserveMatches) {
     currentDetail = detail;
     selectedEpIdx = 0;
+    if (w.TVVodStore && w.TVVodStore.getSeriesProgress && detail && detail.episodes && detail.episodes.length) {
+      var savedProg = w.TVVodStore.getSeriesProgress(detail.seriesId || detail.title, detail.title);
+      if (savedProg && typeof savedProg.episodeIndex === 'number' && savedProg.episodeIndex >= 0 && savedProg.episodeIndex < detail.episodes.length) {
+        selectedEpIdx = savedProg.episodeIndex;
+      }
+    }
     var modal = el('cinema-detail');
     if (!modal) { return; }
+
+    if (el('cd-watchlist-btn') && w.TVVodStore && w.TVVodStore.isInWatchlist) {
+      var tracked = w.TVVodStore.isInWatchlist(detail.seriesId || detail.title);
+      el('cd-watchlist-btn').textContent = tracked ? '✓ 追剧中' : '+ 加入追剧';
+    }
 
     if (!preserveMatches && el('cd-vod-matches')) {
       el('cd-vod-matches').hidden = true;
@@ -917,14 +1028,21 @@
     var vodItem;
     if (currentDetail.localItem) {
       vodItem = currentDetail.localItem;
-    } else if (player && player.addMovie) {
+    } else {
       var epName = currentDetail.title + (currentDetail.episodes.length > 1 ? ' · ' + ep.name : '');
-      vodItem = player.addMovie({
+      // Ephemeral descriptor: NEVER write temporary episode URLs into local library!
+      vodItem = {
+        ephemeral: true,
         name: epName,
+        seriesId: currentDetail.seriesId || '',
+        seriesTitle: currentDetail.title,
+        episodeName: ep.name || '',
+        sourceKey: currentDetail.sourceKey || '',
+        sourceName: currentDetail.sourceName || '在线影视',
         kind: 'vod',
         group: currentDetail.typeName || '在线影视',
         urls: [playUrl]
-      });
+      };
     }
 
     if (vodItem && player) {
@@ -1089,6 +1207,35 @@
         });
       };
     }
+    if (el('cd-watchlist-btn')) {
+      el('cd-watchlist-btn').onclick = function () {
+        if (!currentDetail || !w.TVVodStore || !w.TVVodStore.toggleWatchlist) { return; }
+        var added = w.TVVodStore.toggleWatchlist({
+          seriesId: currentDetail.seriesId || '',
+          title: currentDetail.title,
+          year: currentDetail.year || '',
+          typeName: currentDetail.typeName || '',
+          poster: currentDetail.poster || currentDetail.cover || '',
+          vodId: currentDetail.vodId || '',
+          sourceKey: currentDetail.sourceKey || '',
+          sourceName: currentDetail.sourceName || '',
+          sourceCount: currentVodMatches ? currentVodMatches.length : 1,
+          totalEpisodes: currentDetail.episodes ? currentDetail.episodes.length : 0,
+          remarks: currentDetail.remarks || ''
+        });
+        el('cd-watchlist-btn').textContent = added ? '✓ 追剧中' : '+ 加入追剧';
+        renderHomeContinueShelf();
+      };
+    }
+    if (el('cinema-clear-history')) {
+      el('cinema-clear-history').onclick = function () {
+        if (!w.TVVodStore || !w.TVVodStore.clearAllHistory) { return; }
+        if (w.confirm && !w.confirm('确认清空全部点播观看历史吗？（不会删除收藏和追剧列表）')) { return; }
+        w.TVVodStore.clearAllHistory();
+        renderGrid();
+        renderHomeContinueShelf();
+      };
+    }
     if (el('cd-fav-btn')) {
       el('cd-fav-btn').onclick = function () {
         if (!currentDetail || !player) { return; }
@@ -1107,10 +1254,81 @@
     }
   }
 
+  function renderHomeContinueShelf() {
+    var wrap = el('home-vod-continue-section');
+    var rail = el('home-vod-continue-rail');
+    if (!wrap || !rail || !w.TVVodStore || !w.TVVodStore.getContinueWatchingList) { return; }
+    var list = w.TVVodStore.getContinueWatchingList();
+    rail.textContent = '';
+    if (!list.length) {
+      wrap.hidden = true;
+      return;
+    }
+    wrap.hidden = false;
+    list.slice(0, 6).forEach(function (r) {
+      var card = d.createElement('div');
+      card.className = 'home-continue-card';
+      card.setAttribute('tabindex', '0');
+
+      var posterHtml = r.poster
+        ? '<img class="home-continue-poster" src="' + String(r.poster).replace(/"/g, '&quot;') + '" alt="">'
+        : '<div class="home-continue-poster home-continue-poster-ph">' + String(r.title || '').slice(0, 4) + '</div>';
+      var pct = (r.duration > 0 && r.time > 0) ? Math.min(100, Math.round((r.time / r.duration) * 100)) : 0;
+      var epStr = r.episodeName || ('第 ' + ((r.episodeIndex || 0) + 1) + ' 集');
+      var progStr = r.time > 5 ? (formatTime(r.time) + (r.duration > 0 ? (' / ' + formatTime(r.duration)) : '')) : '待续播';
+
+      card.innerHTML =
+        posterHtml +
+        '<div class="home-continue-body">' +
+          '<div class="home-continue-title"></div>' +
+          '<div class="home-continue-meta"></div>' +
+          '<div class="home-continue-bar"><span style="width:' + pct + '%;"></span></div>' +
+          '<div class="home-continue-actions">' +
+            '<button type="button" class="btn-glass-sm btn-orange-outline hc-resume">继续播放</button>' +
+            '<button type="button" class="btn-glass-sm hc-eps">选集</button>' +
+            '<button type="button" class="btn-glass-sm hc-src">换源</button>' +
+          '</div>' +
+        '</div>';
+      card.querySelector('.home-continue-title').textContent = r.title;
+      card.querySelector('.home-continue-meta').textContent = epStr + ' · ' + progStr + ' · ' + (r.sourceName || '在线影视') + ' · ' + formatRelTime(r.updatedAt);
+
+      function openSeries(autoPlay) {
+        if (w.TVUI && w.TVUI.showView) { w.TVUI.showView('cinema'); }
+        openDetail({
+          seriesProgress: r,
+          seriesId: r.seriesId,
+          name: r.title,
+          title: r.title,
+          poster: r.poster || '',
+          vodId: r.vodId || '',
+          sourceKey: r.sourceKey || '',
+          sourceName: r.sourceName || '',
+          sources: r.sources || []
+        });
+        if (autoPlay && r.vodId && adapter) {
+          adapter.getDetail({ vodId: r.vodId, sourceKey: r.sourceKey || '', sourceName: r.sourceName || '', name: r.title }, function (err, detail) {
+            if (!err && detail && detail.episodes && detail.episodes.length && w.TVVodPlayer && w.TVVodPlayer.openSession) {
+              if (r.poster && !detail.poster) { detail.poster = r.poster; }
+              detail.seriesId = r.seriesId;
+              w.TVVodPlayer.openSession(detail, r.episodeIndex || 0, r.sources || [], null, { resumeSec: r.time || 0 });
+            }
+          });
+        }
+      }
+
+      card.querySelector('.hc-resume').onclick = function (e) { e.stopPropagation(); openSeries(true); };
+      card.querySelector('.hc-eps').onclick = function (e) { e.stopPropagation(); openSeries(false); };
+      card.querySelector('.hc-src').onclick = function (e) { e.stopPropagation(); openSeries(false); };
+      card.onclick = function () { openSeries(false); };
+      rail.appendChild(card);
+    });
+  }
+
   w.TVCinema = {
     onOpen: onOpen,
     search: runSearch,
     loadTrending: loadTrending,
+    renderHomeContinueShelf: renderHomeContinueShelf,
     getCastContext: buildCastContext,
     syncDetailCastButtons: syncDetailCastButtons,
     trendingStats: function () { return trendingStats; },
@@ -1127,5 +1345,6 @@
     loadTerms();
     wireEvents();
     updateConnectionBanner();
+    renderHomeContinueShelf();
   }
 }(window, document));

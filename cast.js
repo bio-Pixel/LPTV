@@ -106,7 +106,14 @@
       if (body !== null && body !== undefined) {
         xhr.setRequestHeader('Content-Type', 'application/json');
       }
+      var reqBody = body ? JSON.stringify(body) : null;
+      if (w.TVVodStore && w.TVVodStore.addTrafficStat) {
+        w.TVVodStore.addTrafficStat('signaling', (reqBody ? reqBody.length : 0) + path.length + 120);
+      }
       xhr.onload = function () {
+        if (w.TVVodStore && w.TVVodStore.addTrafficStat && xhr.responseText) {
+          w.TVVodStore.addTrafficStat('signaling', xhr.responseText.length);
+        }
         var data = null;
         try { data = JSON.parse(xhr.responseText || '{}'); } catch (ignore) {}
         if (xhr.status >= 200 && xhr.status < 300 && data) {
@@ -346,11 +353,26 @@
           '<button type="button" id="cast-con-vup" class="btn-glass">音量+</button>' +
           '<button type="button" id="cast-con-src" class="btn-glass">换源</button>' +
           '<button type="button" id="cast-con-repair" class="btn-glass">修复当前播放</button>' +
+          '<button type="button" id="cast-con-handoff-tv" class="btn-glass">电视转本地播放</button>' +
+          '<button type="button" id="cast-con-resume-local" class="btn-glass btn-orange-outline">断开并本机续播</button>' +
           '<button type="button" id="cast-con-clear" class="btn-glass">停止播放并清空</button>' +
           '<button type="button" id="cast-con-stop" class="btn-glass">停止投屏</button>' +
         '</div>' +
+        '<div class="cast-sub-section" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<span class="cast-sub-title" style="margin:0;">播放模式：</span>' +
+          '<select id="cast-mode-select" class="glass-select" style="min-width:140px;padding:6px 10px;">' +
+            '<option value="auto">自动（推荐）</option>' +
+            '<option value="tv_direct">TV 原生直连</option>' +
+            '<option value="lan_relay">局域网代理</option>' +
+            '<option value="legacy_cast">传统 Cast</option>' +
+          '</select>' +
+          '<span id="cast-mode-hint" class="hint" style="margin:0;font-size:12px;"></span>' +
+        '</div>' +
         '<details id="cast-health-details" class="cast-sub-section">' +
-          '<summary class="cast-sub-title" style="cursor:pointer;">播放健康与诊断</summary>' +
+          '<summary class="cast-sub-title" style="cursor:pointer;">播放诊断与健康面板</summary>' +
+          '<div style="display:flex;justify-content:flex-end;margin:6px 0;">' +
+            '<button type="button" id="cast-copy-diag" class="btn-glass-sm">复制诊断日志（已脱敏）</button>' +
+          '</div>' +
           '<pre id="cast-health-pre" class="diag-pre">等待电视上报遥测…</pre>' +
         '</details>' +
         '<div id="cast-sources-wrap" class="cast-sub-section" hidden>' +
@@ -394,8 +416,39 @@
         }, 1200);
       });
     };
+    el('cast-con-handoff-tv').onclick = function () { handoffToTvLocal(); };
+    el('cast-con-resume-local').onclick = function () { disconnectAndResumeLocally(); };
     el('cast-con-clear').onclick = function () { clearPlaybackKeepConnection(); };
     el('cast-con-stop').onclick = function () { stopCasting(); };
+    var modeSel = el('cast-mode-select');
+    if (modeSel) {
+      if (w.TVVodStore && w.TVVodStore.getPlaybackMode) {
+        modeSel.value = w.TVVodStore.getPlaybackMode();
+      }
+      modeSel.onchange = function () {
+        var nextMode = modeSel.value;
+        if (w.TVVodStore && w.TVVodStore.setPlaybackMode) {
+          w.TVVodStore.setPlaybackMode(nextMode);
+        }
+        if (el('cast-mode-hint')) {
+          el('cast-mode-hint').textContent = '已切换模式，下次起播/换源生效';
+        }
+        if (activeReceiver) {
+          sendCastCommand('setPlaybackMode', { playbackMode: nextMode });
+        }
+      };
+    }
+    if (el('cast-copy-diag')) {
+      el('cast-copy-diag').onclick = function () {
+        var txt = sanitizeDiagLog(el('cast-health-pre') ? el('cast-health-pre').textContent : '');
+        if (w.TVPlayer && w.TVPlayer.copyText) {
+          w.TVPlayer.copyText(txt, function (ok) {
+            el('cast-copy-diag').textContent = ok ? '✓ 已复制脱敏日志' : '复制失败';
+            w.setTimeout(function () { if (el('cast-copy-diag')) { el('cast-copy-diag').textContent = '复制诊断日志（已脱敏）'; } }, 2000);
+          });
+        }
+      };
+    }
 
     var slider = el('cast-seek-slider');
     slider.addEventListener('mousedown', function () { isDraggingSeek = true; });
@@ -777,12 +830,22 @@
       renderConsoleEpisodes();
       var healthPre = el('cast-health-pre');
       if (healthPre) {
+        var modeLabelMap = { auto: '自动（推荐）', tv_direct: 'TV 原生直连', lan_relay: '局域网代理', legacy_cast: '传统 Cast' };
+        var curMode = st.playbackMode || (w.TVVodStore && w.TVVodStore.getPlaybackMode ? w.TVVodStore.getPlaybackMode() : 'auto');
+        var traffic = (w.TVVodStore && w.TVVodStore.getTrafficStats) ? w.TVVodStore.getTrafficStats() : null;
+        var lastSyncStr = st.updatedAt ? new Date(st.updatedAt).toLocaleTimeString() : 'N/A';
         healthPre.textContent =
-          '健康评估: ' + (st.healthStatus || '正常') + '  |  状态: ' + (st.playerState || 'IDLE') + '\n' +
-          '分辨率: ' + (st.videoWidth || 0) + 'x' + (st.videoHeight || 0) + '  |  可用内存: ' + (st.freeRamMb || 0) + ' MB  |  Wi-Fi: ' + (st.wifiDbm || 0) + ' dBm\n' +
-          '缓冲次数: ' + (st.bufferingCount || 0) + ' (累计 ' + Math.round((st.totalBufferingMs || 0) / 1000) + 's)  |  Seek 次数: ' + (st.seekCount || 0) + '\n' +
-          '播放器(建/释): ' + (st.playerCreatedCount || 0) + '/' + (st.playerReleasedCount || 0) + '  |  运行时长: ' + (st.uptimeSec || 0) + 's\n' +
-          '最近原生错误: what=' + (st.errorWhat || st.errorCode || 0) + ' extra=' + (st.errorExtra || 0) + ' stage=' + (st.errorStage || '-') + (st.errorMessage ? (' (' + st.errorMessage + ')') : '');
+          '播放模式: ' + (modeLabelMap[curMode] || curMode) + '  |  当前设备: ' + ((activeReceiver && activeReceiver.deviceName) || 'N/A') + '\n' +
+          'Android 版本: ' + (st.androidRelease || 'N/A') + ' (API ' + (st.sdkInt || 'N/A') + ')  |  WebView: ' + (st.webViewVersion || 'N/A') + '\n' +
+          '播放器: ' + (st.playerName || 'Android MediaPlayer (API 19 Native)') + '  |  解码: ' + (st.decodeMode || 'HW (SurfaceView)') + '\n' +
+          '协议/编码: ' + (st.protocol || (st.mediaUrl && st.mediaUrl.indexOf('.m3u8') >= 0 ? 'HLS' : 'N/A')) + ' / ' + (st.videoCodec || 'N/A') + '  |  分辨率: ' + (st.videoWidth > 0 ? (st.videoWidth + 'x' + st.videoHeight) : 'N/A') + '\n' +
+          '码率/吞吐: ' + (st.bitrateKbps ? (st.bitrateKbps + ' kbps') : 'N/A') + ' / ' + (st.throughputKbps ? (st.throughputKbps + ' kbps') : 'N/A') + '  |  已缓冲: ' + (typeof st.bufferedSec === 'number' ? (st.bufferedSec + 's') : 'N/A') + '\n' +
+          '卡顿次数: ' + (st.bufferingCount || 0) + ' (累计 ' + Math.round((st.totalBufferingMs || 0) / 1000) + 's)  |  丢帧: ' + (typeof st.droppedFrames === 'number' ? st.droppedFrames : 'N/A') + '  |  Seek: ' + (st.seekCount || 0) + '\n' +
+          '会话进度: ' + (st.episodeTitle || ('第' + ((st.episodeIndex || 0) + 1) + '集')) + ' @ ' + fmtMs(st.positionMs || 0) + ' / ' + fmtMs(st.durationMs || 0) + ' (rev ' + (st.revision || 0) + ')\n' +
+          '传输路径: ' + (st.viaRelay ? '局域网代理' : '电视直连片源（不经过云/OSS）') + '  |  可用内存: ' + (st.freeRamMb ? (st.freeRamMb + ' MB') : 'N/A') + '  |  Wi-Fi: ' + (st.wifiDbm ? (st.wifiDbm + ' dBm') : 'N/A') + '\n' +
+          '播放器(建/释/活): ' + (st.playerCreatedCount || 0) + '/' + (st.playerReleasedCount || 0) + '/' + (st.activePlayerCount || 0) + '  |  运行时长: ' + (st.uptimeSec || 0) + 's  |  同步时间: ' + lastSyncStr + '\n' +
+          '最近原生错误: what=' + (st.errorWhat || st.errorCode || 0) + ' extra=' + (st.errorExtra || 0) + ' stage=' + (st.errorStage || '-') + (st.errorMessage ? (' (' + st.errorMessage + ')') : '') + '\n' +
+          '可观测流量: 信令 ' + (traffic ? Math.round((traffic.signalingBytes || 0) / 1024) : 0) + ' KB (' + (traffic ? (traffic.signalingRequests || 0) : 0) + ' 次) | 局域网 ' + (traffic ? Math.round((traffic.lanBytes || 0) / 1024) : 0) + ' KB | OSS ' + (traffic ? Math.round((traffic.ossBytes || 0) / 1024) : 0) + ' KB';
       }
     }
   }
@@ -913,6 +976,82 @@
     renderAllUi();
   }
 
+  function sanitizeDiagLog(text) {
+    return String(text || '')
+      .replace(/(token|cookie|password|auth|sign|sig|key|secret)=([^&\s]+)/gi, '$1=[REDACTED]')
+      .replace(/(Bearer\s+)[A-Za-z0-9._-]+/gi, '$1[REDACTED]');
+  }
+
+  function syncRemoteStateToVodStore(st, media) {
+    if (!st || !w.TVVodStore) { return; }
+    var m = media || activeMedia;
+    if ((st.mediaType || (m && m.mediaType)) !== 'vod') { return; }
+    var title = st.title || (m && m.title) || '';
+    if (!title) { return; }
+    var epIdx = typeof st.episodeIndex === 'number' ? st.episodeIndex : (m ? (m.episodeIndex || 0) : 0);
+    var epName = st.episodeTitle || (m && m.episodes && m.episodes[epIdx] && m.episodes[epIdx].name) || ('第 ' + (epIdx + 1) + ' 集');
+    var epNum = w.TVVodStore.parseEpisodeNumber ? w.TVVodStore.parseEpisodeNumber(epName, epIdx) : (epIdx + 1);
+    var sid = w.TVVodStore.buildSeriesId({ title: title, vodId: (m && m.vodId) || '' });
+    var posSec = st.positionMs ? Math.floor(st.positionMs / 1000) : 0;
+    var durSec = st.durationMs ? Math.floor(st.durationMs / 1000) : 0;
+
+    w.TVVodStore.updatePlaybackSession({
+      sessionId: st.sessionId || castSessionId || ('cs_' + sid),
+      seriesId: sid,
+      episodeId: sid + ':e' + epNum,
+      episodeNumber: epNum,
+      episodeIndex: epIdx,
+      episodeName: epName,
+      sourceId: (m && m.sourceKey) || st.sourceName || '',
+      sourceName: st.sourceName || (m && m.sourceName) || '',
+      positionMs: st.positionMs || 0,
+      durationMs: st.durationMs || 0,
+      playbackMode: st.playbackMode || w.TVVodStore.getPlaybackMode(),
+      activeDeviceId: (activeReceiver && activeReceiver.deviceId) || 'tv',
+      status: st.playerState || 'PLAYING',
+      revision: typeof st.revision === 'number' ? st.revision : undefined,
+      updatedAt: st.updatedAt || Date.now(),
+      title: title,
+      poster: st.poster || (m && m.poster) || '',
+      vodId: (m && m.vodId) || '',
+      totalEpisodes: st.totalEpisodes || (m && m.episodes ? m.episodes.length : 0)
+    });
+
+    if (st.playerState === 'PLAYING' || st.playerState === 'PAUSED' || st.playerState === 'BUFFERING' || st.playerState === 'ENDED') {
+      w.TVVodStore.upsertSeriesProgress({
+        seriesId: sid,
+        title: title,
+        poster: st.poster || (m && m.poster) || '',
+        vodId: (m && m.vodId) || '',
+        sourceKey: (m && m.sourceKey) || '',
+        sourceName: st.sourceName || (m && m.sourceName) || '',
+        episodeIndex: epIdx,
+        episodeNumber: epNum,
+        episodeName: epName,
+        totalEpisodes: st.totalEpisodes || (m && m.episodes ? m.episodes.length : 0),
+        time: posSec,
+        duration: durSec,
+        completed: st.playerState === 'ENDED',
+        sources: (m && m.sources) || [],
+        updatedAt: Date.now()
+      });
+    }
+    if (st.playerState === 'FAILED' && (st.errorWhat || st.errorCode)) {
+      w.TVVodStore.recordPlaybackAttempt({
+        seriesId: sid,
+        title: title,
+        episodeName: epName,
+        provider: st.sourceName || '',
+        ok: false,
+        errorCode: st.errorWhat || st.errorCode || 0,
+        errorExtra: st.errorExtra || 0,
+        errorStage: st.errorStage || 'TV_PLAYBACK',
+        reason: st.errorMessage || ('TV Error ' + (st.errorWhat || st.errorCode)),
+        device: (activeReceiver && activeReceiver.deviceName) || 'tv'
+      });
+    }
+  }
+
   function pollReceiverStatus() {
     if (playbackTarget !== 'CAST' || !activeReceiver) { return; }
     apiReq('GET', '/api/cast/status', null, activeReceiver.remoteToken, function (err, data, status) {
@@ -934,6 +1073,7 @@
           activeMedia.watchedEps = activeMedia.watchedEps || {};
           activeMedia.watchedEps[activeStatus.episodeIndex] = true;
         }
+        syncRemoteStateToVodStore(activeStatus, data.activeMedia || activeMedia);
       }
       // Authoritative context restore from backend (survives browser refresh & cross-device control!)
       if (data.activeMedia && (!activeMedia || activeMedia.vodId !== data.activeMedia.vodId || !(activeMedia.episodes && activeMedia.episodes.length))) {
@@ -1123,16 +1263,115 @@
     });
   }
 
+  function fetchFinalTvStateThen(done) {
+    if (!activeReceiver) { done(activeStatus, activeMedia, false); return; }
+    var settled = false;
+    var timer = w.setTimeout(function () {
+      if (settled) { return; }
+      settled = true;
+      done(activeStatus, activeMedia, true); // fallback to last synced state
+    }, 2200);
+    apiReq('GET', '/api/cast/status', null, activeReceiver.remoteToken, function (err, data) {
+      if (settled) { return; }
+      settled = true;
+      w.clearTimeout(timer);
+      if (!err && data) {
+        var finalSt = data.castStatus || activeStatus;
+        var finalMedia = data.activeMedia || activeMedia;
+        if (finalSt) {
+          activeStatus = finalSt;
+          syncRemoteStateToVodStore(finalSt, finalMedia);
+        }
+        done(finalSt, finalMedia, !data.deviceOnline);
+      } else {
+        done(activeStatus, activeMedia, true);
+      }
+    });
+  }
+
   function stopCasting() {
     if (!activeReceiver) { exitCastSession(); return; }
     var rec = activeReceiver;
-    sendCastCommand('stop', {}, function () {
-      exitCastSession();
+    fetchFinalTvStateThen(function (finalSt, finalMedia) {
+      if (finalSt) { syncRemoteStateToVodStore(finalSt, finalMedia); }
+      sendCastCommand('stop', {}, function () {
+        exitCastSession();
+      });
+      w.setTimeout(function () {
+        if (activeReceiver === rec) { exitCastSession(); }
+      }, 1500);
     });
-    // Ensure local exit even if network is slow
-    w.setTimeout(function () {
-      if (activeReceiver === rec) { exitCastSession(); }
-    }, 1500);
+  }
+
+  /**
+   * "断开投屏并在此设备继续播放":
+   * 1. Fetch TV's final authoritative PlaybackSession (e.g. Episode 12, not initial Episode 9).
+   * 2. Persist latest episode + progress to TVVodStore.
+   * 3. Stop TV & exit Cast mode.
+   * 4. Open local TVVodPlayer at the exact latest episode & position!
+   */
+  function disconnectAndResumeLocally() {
+    if (!activeReceiver) { exitCastSession(); return; }
+    if (el('cast-seek-hint')) { el('cast-seek-hint').textContent = '正在向电视获取最新剧集与进度…'; }
+    fetchFinalTvStateThen(function (finalSt, finalMedia, wasOffline) {
+      var st = finalSt || activeStatus;
+      var media = finalMedia || activeMedia;
+      if (st) { syncRemoteStateToVodStore(st, media); }
+      var resumeCtx = null;
+      if (media && media.mediaType === 'vod' && media.episodes && media.episodes.length) {
+        var latestIdx = (st && typeof st.episodeIndex === 'number') ? st.episodeIndex : (media.episodeIndex || 0);
+        resumeCtx = {
+          sessionId: (st && st.sessionId) || castSessionId,
+          title: (st && st.title) || media.title,
+          poster: (st && st.poster) || media.poster || '',
+          vodId: media.vodId || '',
+          sourceId: media.sourceKey || '',
+          sourceName: (st && st.sourceName) || media.sourceName || '',
+          episodeIndex: latestIdx,
+          positionMs: (st && st.positionMs) || 0,
+          episodes: media.episodes,
+          sources: media.sources || []
+        };
+      }
+      sendCastCommand('stop', {}, function () {
+        closeConsole();
+        exitCastSession();
+        if (resumeCtx && w.TVVodPlayer && w.TVVodPlayer.resumeFromRemoteSession) {
+          var startPaused = (w.TVVodStore && w.TVVodStore.getDisconnectResumeMode)
+            ? (w.TVVodStore.getDisconnectResumeMode() === 'paused')
+            : true;
+          w.TVVodPlayer.resumeFromRemoteSession(resumeCtx, startPaused);
+          if (wasOffline && w.alert) {
+            // Non-blocking toast preferred
+            var toast = el('vod-toast');
+            if (toast) {
+              toast.textContent = '电视已离线，已按最近一次同步状态恢复至第 ' + (resumeCtx.episodeIndex + 1) + ' 集（进度可能略有误差）';
+              toast.hidden = false;
+            }
+          }
+        }
+      });
+    });
+  }
+
+  /**
+   * "切换为本地播放" (TV Local Handoff):
+   * Ends external cast control session while keeping current playback running natively on TV under TV remote control!
+   */
+  function handoffToTvLocal() {
+    if (!activeReceiver) { exitCastSession(); return; }
+    if (el('cast-seek-hint')) { el('cast-seek-hint').textContent = '正在将播放控制权移交电视本地遥控器…'; }
+    fetchFinalTvStateThen(function (finalSt, finalMedia) {
+      if (finalSt) { syncRemoteStateToVodStore(finalSt, finalMedia); }
+      sendCastCommand('handoffLocal', { keepPlaying: true }, function (err) {
+        if (err) {
+          if (el('cast-seek-hint')) { el('cast-seek-hint').textContent = '移交电视本地播放失败，已保留原投屏会话：' + err; }
+          return;
+        }
+        closeConsole();
+        exitCastSession();
+      });
+    });
   }
 
   function openPicker(customCtx) {
@@ -1159,6 +1398,8 @@
     routePlay: routePlay,
     clearPlayback: clearPlaybackKeepConnection,
     stopCasting: stopCasting,
+    disconnectAndResumeLocally: disconnectAndResumeLocally,
+    handoffToTvLocal: handoffToTvLocal,
     sendCommand: sendCastCommand,
     isCasting: function () { return playbackTarget === 'CAST' && !!activeReceiver; },
     isActiveTarget: function () { return playbackTarget === 'CAST' && !!activeReceiver; },

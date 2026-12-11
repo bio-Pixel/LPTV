@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_NAME = 'home-tv-shell-v4.6.0';
+var CACHE_NAME = 'home-tv-shell-v4.7.0';
 var APP_SHELL = [
   './',
   './index.html',
@@ -31,6 +31,7 @@ var APP_SHELL = [
   './catalog.js',
   './resolver.js',
   './deletions.js',
+  './vod-store.js',
   './app.js',
   './updater.js',
   './calendar.js',
