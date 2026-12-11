@@ -1,6 +1,6 @@
 # Home TV 3.2 — Liquid Glass Smart TV & Live LibreTV Trending Edition
 
-面向 **iPad mini 2（iOS 12.5.8 / Safari）** 外接长虹电视打造的独立苹果风格液态玻璃家庭电视系统。纯原生 HTML / CSS / ES5 JavaScript，零框架、零常驻 Mac 依赖、零广告。
+面向 **iPad mini 2（iOS 12.5.8 / Safari）** 外接电视打造的独立苹果风格液态玻璃家庭电视系统。纯原生 HTML / CSS / ES5 JavaScript，零框架、零常驻 Mac 依赖、零广告。
 
 - LibreTV v2.24.3 连通性诊断、热门推荐与安全架构：[LIBRETV_INTEGRATION.md](LIBRETV_INTEGRATION.md)
 - **iOS 12.5.8 独立轻量影视服务（VOD Lite）**：[vod-lite/COMPATIBILITY_REPORT.md](vod-lite/COMPATIBILITY_REPORT.md) · [vod-lite/SECURITY_AND_DEPLOY.md](vod-lite/SECURITY_AND_DEPLOY.md) · 截图 [screenshots/vod-lite/](screenshots/vod-lite/)
