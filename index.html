@@ -45,64 +45,11 @@
       </div>
     </header>
 
-    <!-- FOUR BALANCED COLUMNS -->
+    <!-- FIVE SWIPEABLE COLUMNS: 日期 · 天气 · 直播 · 点播 · 历史 -->
     <div class="bento-stage">
-      <div class="four-col-grid" role="main" aria-label="主界面">
+      <div class="four-col-grid home-swipe-rail" role="main" aria-label="主界面（支持左右滑动）">
 
-        <!-- COLUMN 1: Live TV Full-Height Vertical Glass Tile (Dynamic Artwork) -->
-        <div class="bento-col col-app">
-          <button type="button" id="launch-tv" class="glass-panel app-tile app-tile-dynamic">
-            <span class="tile-art-stage" aria-hidden="true">
-              <img id="tv-art-a" class="tile-art-img" alt="">
-              <img id="tv-art-b" class="tile-art-img" alt="">
-              <span class="tile-art-scrim"></span>
-            </span>
-            <span class="app-tile-top">
-              <span class="app-tile-icon" aria-hidden="true">
-                <svg viewBox="0 0 36 36" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="6" width="30" height="20" rx="3.5"></rect>
-                  <polygon points="15 12.5 23 16 15 19.5 15 12.5" fill="currentColor" stroke="none"></polygon>
-                  <line x1="12" y1="30.5" x2="24" y2="30.5"></line>
-                </svg>
-              </span>
-              <span id="tv-art-badge" class="app-tile-badge" hidden>直播</span>
-            </span>
-            <span class="app-tile-body">
-              <strong class="app-tile-title">电视直播</strong>
-              <span class="app-tile-en">LIVE TV</span>
-            </span>
-            <span class="app-tile-foot" id="home-tv-ready">上次观看 · 01 CCTV-1</span>
-          </button>
-        </div>
-
-        <!-- COLUMN 2: Online Movies Full-Height Vertical Glass Tile (Dynamic LibreTV Poster) -->
-        <div class="bento-col col-app">
-          <button type="button" id="launch-cinema" class="glass-panel app-tile app-tile-dynamic">
-            <span class="tile-art-stage" aria-hidden="true">
-              <img id="vod-art-a" class="tile-art-img" alt="">
-              <img id="vod-art-b" class="tile-art-img" alt="">
-              <span class="tile-art-scrim"></span>
-            </span>
-            <span class="app-tile-top">
-              <span class="app-tile-icon" aria-hidden="true">
-                <svg viewBox="0 0 36 36" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="4" y="8" width="28" height="22" rx="3.5"></rect>
-                  <line x1="4" y1="15" x2="32" y2="15"></line>
-                  <line x1="11" y1="8" x2="15" y2="15"></line>
-                  <line x1="21" y1="8" x2="25" y2="15"></line>
-                </svg>
-              </span>
-              <span id="vod-art-badge" class="app-tile-badge" hidden>热门推荐</span>
-            </span>
-            <span class="app-tile-body">
-              <strong class="app-tile-title">在线影视</strong>
-              <span class="app-tile-en">ON DEMAND</span>
-            </span>
-            <span class="app-tile-foot" id="home-cinema-sub">热门推荐 · LibreTV</span>
-          </button>
-        </div>
-
-        <!-- COLUMN 3: Four Equal Stacked Glass Widgets (Remote Pair, Beijing Time, California Time, Lunar Calendar) -->
+        <!-- COLUMN 1: 日期（手机遥控配对码 + 北京时间 + 加州时间 + 农历万年历） -->
         <div class="bento-col col-time">
           <!-- Widget 1 (Top): Standalone Mobile Remote Pairing Code -->
           <button type="button" id="widget-remote-pair" class="glass-panel remote-pair-widget" aria-label="手机遥控配对码，点击刷新">
@@ -152,7 +99,7 @@
           </button>
         </div>
 
-        <!-- COLUMN 4: Two Vertically Stacked Weather Glass Widgets -->
+        <!-- COLUMN 2: 天气（哈尔滨 + 圣地亚哥） -->
         <div class="bento-col col-weather">
           <!-- Weather Widget 1: Harbin -->
           <div class="glass-panel weather-widget" aria-label="哈尔滨天气">
@@ -189,14 +136,71 @@
           </div>
         </div>
 
-      </div>
-
-      <!-- Home Screen VOD Continue Watching Strip (hidden automatically when empty) -->
-      <div id="home-vod-continue-section" class="home-continue-strip glass-panel" hidden>
-        <div class="home-continue-head">
-          <span class="home-continue-heading">继续观看 · CONTINUE WATCHING</span>
+        <!-- COLUMN 3: 直播（电视直播） -->
+        <div class="bento-col col-app">
+          <button type="button" id="launch-tv" class="glass-panel app-tile app-tile-dynamic">
+            <span class="tile-art-stage" aria-hidden="true">
+              <img id="tv-art-a" class="tile-art-img" alt="">
+              <img id="tv-art-b" class="tile-art-img" alt="">
+              <span class="tile-art-scrim"></span>
+            </span>
+            <span class="app-tile-top">
+              <span class="app-tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="6" width="30" height="20" rx="3.5"></rect>
+                  <polygon points="15 12.5 23 16 15 19.5 15 12.5" fill="currentColor" stroke="none"></polygon>
+                  <line x1="12" y1="30.5" x2="24" y2="30.5"></line>
+                </svg>
+              </span>
+              <span id="tv-art-badge" class="app-tile-badge" hidden>直播</span>
+            </span>
+            <span class="app-tile-body">
+              <strong class="app-tile-title">电视直播</strong>
+              <span class="app-tile-en">LIVE TV</span>
+            </span>
+            <span class="app-tile-foot" id="home-tv-ready">上次观看 · 01 CCTV-1</span>
+          </button>
         </div>
-        <div id="home-vod-continue-rail" class="home-continue-rail"></div>
+
+        <!-- COLUMN 4: 点播（在线影视） -->
+        <div class="bento-col col-app">
+          <button type="button" id="launch-cinema" class="glass-panel app-tile app-tile-dynamic">
+            <span class="tile-art-stage" aria-hidden="true">
+              <img id="vod-art-a" class="tile-art-img" alt="">
+              <img id="vod-art-b" class="tile-art-img" alt="">
+              <span class="tile-art-scrim"></span>
+            </span>
+            <span class="app-tile-top">
+              <span class="app-tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="8" width="28" height="22" rx="3.5"></rect>
+                  <line x1="4" y1="15" x2="32" y2="15"></line>
+                  <line x1="11" y1="8" x2="15" y2="15"></line>
+                  <line x1="21" y1="8" x2="25" y2="15"></line>
+                </svg>
+              </span>
+              <span id="vod-art-badge" class="app-tile-badge" hidden>热门推荐</span>
+            </span>
+            <span class="app-tile-body">
+              <strong class="app-tile-title">在线影视</strong>
+              <span class="app-tile-en">ON DEMAND</span>
+            </span>
+            <span class="app-tile-foot" id="home-cinema-sub">热门推荐 · LibreTV</span>
+          </button>
+        </div>
+
+        <!-- COLUMN 5: 历史（观看历史 / 继续观看） -->
+        <div class="bento-col col-history">
+          <div class="glass-panel home-history-panel" aria-label="观看历史">
+            <div class="widget-label-row home-history-head">
+              <span class="widget-label">观看历史</span>
+              <span class="widget-sublabel">HISTORY</span>
+            </div>
+            <div id="home-history-empty" class="home-history-empty">暂无观看记录<br>播放影片后将自动记录在此，点击直接续播</div>
+            <div id="home-history-list" class="home-history-list"></div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -919,7 +923,7 @@
   <script src="libretv.js?v=3.4.0"></script>
   <script src="tv.js?v=4.3.1"></script>
   <script src="vod-player.js?v=4.7.0"></script>
-  <script src="cinema.js?v=4.7.0"></script>
+  <script src="cinema.js?v=4.7.1"></script>
   <script src="ui.js?v=4.7.0"></script>
   <script src="artwork.js?v=3.5.0"></script>
   <script src="voice-nlu.js?v=4.3.0"></script>

@@ -189,7 +189,7 @@ test('catalog.js and data/ JSON + M3U stay synchronized at v3.0.0 with 72 verifi
 test('index.html enforces 4-column Liquid Glass Home, Live TV touch layer, and Online Movies landmarks', function () {
   var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   var cols = html.match(/class="bento-col /g) || [];
-  assert.equal(cols.length, 4, 'Home screen must contain exactly 4 primary columns');
+  assert.equal(cols.length, 5, 'Home screen must contain 5 swipeable columns (日期, 天气, 直播, 点播, 历史)');
 
   var videoTag = html.match(/<video[^>]+>/i);
   assert.ok(videoTag && !/\bcontrols\b/i.test(videoTag[0]), '<video> must omit native controls attr');

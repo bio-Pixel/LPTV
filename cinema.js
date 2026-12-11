@@ -708,15 +708,9 @@
         renderSourceBar();
 
         var rawRemote = remoteItems || [];
-        var aggregated = (w.TVVodStore && w.TVVodStore.aggregateSearchResults)
-          ? w.TVVodStore.aggregateSearchResults(rawRemote).map(function (g) {
-              g.name = g.title;
-              return g;
-            })
-          : rawRemote;
-        results = localMatches.concat(aggregated);
+        results = localMatches.concat(rawRemote);
         renderGrid();
-        var note = '共找到 ' + results.length + ' 部聚合影片（来自 ' + rawRemote.length + ' 条源结果）';
+        var note = '共找到 ' + results.length + ' 条结果（同名剧集按片源独立展示）';
         if (failures && failures.length) {
           note += '（' + failures.length + ' 个源超时或异常，其余源正常）';
         }
@@ -1255,17 +1249,17 @@
   }
 
   function renderHomeContinueShelf() {
-    var wrap = el('home-vod-continue-section');
-    var rail = el('home-vod-continue-rail');
-    if (!wrap || !rail || !w.TVVodStore || !w.TVVodStore.getContinueWatchingList) { return; }
+    var rail = el('home-history-list') || el('home-vod-continue-rail');
+    var emptyEl = el('home-history-empty');
+    if (!rail || !w.TVVodStore || !w.TVVodStore.getContinueWatchingList) { return; }
     var list = w.TVVodStore.getContinueWatchingList();
     rail.textContent = '';
     if (!list.length) {
-      wrap.hidden = true;
+      if (emptyEl) { emptyEl.hidden = false; }
       return;
     }
-    wrap.hidden = false;
-    list.slice(0, 6).forEach(function (r) {
+    if (emptyEl) { emptyEl.hidden = true; }
+    list.slice(0, 8).forEach(function (r) {
       var card = d.createElement('div');
       card.className = 'home-continue-card';
       card.setAttribute('tabindex', '0');
@@ -1284,7 +1278,7 @@
           '<div class="home-continue-meta"></div>' +
           '<div class="home-continue-bar"><span style="width:' + pct + '%;"></span></div>' +
           '<div class="home-continue-actions">' +
-            '<button type="button" class="btn-glass-sm btn-orange-outline hc-resume">继续播放</button>' +
+            '<button type="button" class="btn-glass-sm btn-orange-outline hc-resume">续播</button>' +
             '<button type="button" class="btn-glass-sm hc-eps">选集</button>' +
             '<button type="button" class="btn-glass-sm hc-src">换源</button>' +
           '</div>' +

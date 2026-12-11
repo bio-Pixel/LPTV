@@ -393,32 +393,54 @@ input[type="checkbox"] {
 }
 
 .four-col-grid {
+  display: -webkit-flex;
   display: flex;
+  -webkit-flex-wrap: nowrap;
+  flex-wrap: nowrap;
   align-items: stretch;
   width: 100%;
   height: 100%;
   max-height: 600px;
-  max-width: 1580px;
-  margin: 0 -8px;
+  max-width: 1620px;
+  margin: 0;
+  padding: 2px 2px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+.four-col-grid::-webkit-scrollbar {
+  height: 5px;
+}
+.four-col-grid::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
 }
 
 .bento-col {
+  display: -webkit-flex;
   display: flex;
+  -webkit-flex-direction: column;
   flex-direction: column;
   margin: 0 8px;
-  min-width: 0;
+  min-width: 235px;
+  scroll-snap-align: start;
 }
 
 .col-app {
-  flex: 1 1 0;
+  flex: 0 0 calc(24.5% - 16px);
 }
 
 .col-time {
-  flex: 1.08 1 0;
+  flex: 0 0 calc(25.5% - 16px);
 }
 
 .col-weather {
-  flex: 1.16 1 0;
+  flex: 0 0 calc(26% - 16px);
+}
+
+.col-history {
+  flex: 0 0 calc(26% - 16px);
 }
 
 /* Column 1 & 2: Full-Height Vertical App Glass Tiles (Dynamic Content-Aware Artwork) */
@@ -2583,12 +2605,16 @@ body.tv-mode .theater video {
     overflow-y: auto;
   }
   .four-col-grid {
-    flex-wrap: wrap;
+    -webkit-flex-wrap: nowrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     max-height: none;
   }
   .bento-col {
-    flex: 0 0 calc(50% - 12px);
-    margin-bottom: 14px;
+    flex: 0 0 76%;
+    min-width: 260px;
+    margin-bottom: 10px;
   }
   .app-tile {
     min-height: 220px;
@@ -3539,44 +3565,41 @@ body.motion-reduced .btn-overlay:focus {
   .four-col-grid {
     display: -webkit-flex;
     display: flex;
-    -webkit-flex-wrap: wrap;
-    flex-wrap: wrap;
+    -webkit-flex-wrap: nowrap;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     max-height: none;
     height: auto;
-    margin: 0 -6px;
+    margin: 0;
+    padding-bottom: 8px;
   }
   .bento-col {
-    margin: 0 6px 12px;
+    margin: 0 6px 8px;
   }
-  /* Two prominent side-by-side Live TV & Online Movies tiles */
-  .bento-col.col-app {
-    -webkit-flex: 0 0 calc(50% - 12px);
-    flex: 0 0 calc(50% - 12px);
-    width: calc(50% - 12px);
-    height: 210px;
-    min-height: 210px;
+  .bento-col.col-app,
+  .bento-col.col-time,
+  .bento-col.col-weather,
+  .bento-col.col-history {
+    -webkit-flex: 0 0 84%;
+    flex: 0 0 84%;
+    width: 84%;
+    min-width: 260px;
+    min-height: 460px;
   }
   .app-tile {
     padding: 18px 14px;
-    min-height: 210px;
+    min-height: 460px;
   }
   .app-tile-title { font-size: 22px; }
   .app-tile-en { font-size: 11px; }
   .app-tile-foot { font-size: 12px; }
-  /* Clocks, Pairing & Calendar full width */
-  .bento-col.col-time,
-  .bento-col.col-weather {
-    -webkit-flex: 0 0 calc(100% - 12px);
-    flex: 0 0 calc(100% - 12px);
-    width: calc(100% - 12px);
-    height: auto;
-  }
   .bento-col.col-weather {
     display: -webkit-flex;
     display: flex;
-    -webkit-flex-direction: row;
-    flex-direction: row;
-    margin: 0 0 12px;
+    -webkit-flex-direction: column;
+    flex-direction: column;
   }
   .bento-col.col-weather .weather-widget {
     -webkit-flex: 1;
@@ -3659,38 +3682,46 @@ body.motion-reduced .btn-overlay:focus {
 
 
 /* =========================================================
-   HOME CONTINUE WATCHING STRIP & AGGREGATED VOD CARDS (v4.7)
+   HOME 5TH COLUMN: WATCH HISTORY & CONTINUE WATCHING (v4.7.1)
    ========================================================= */
-.home-continue-strip {
-  margin-top: 14px;
-  padding: 12px 16px;
-  border-radius: 22px;
+.home-history-panel {
+  flex: 1;
+  display: -webkit-flex;
+  display: flex;
+  -webkit-flex-direction: column;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 26px;
+  overflow: hidden;
 }
-.home-continue-head {
+.home-history-head {
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+.home-history-empty {
+  flex: 1;
+  display: -webkit-flex;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-.home-continue-heading {
+  justify-content: center;
+  text-align: center;
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: rgba(245, 245, 247, 0.85);
+  line-height: 1.6;
+  color: rgba(235, 235, 245, 0.56);
+  padding: 16px 8px;
 }
-.home-continue-rail {
-  display: flex;
-  flex-direction: row;
-  overflow-x: auto;
+.home-history-list {
+  flex: 1;
+  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 .home-continue-card {
+  display: -webkit-flex;
   display: flex;
   align-items: center;
-  min-width: 280px;
-  max-width: 340px;
-  margin-right: 12px;
-  padding: 10px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 9px;
   border-radius: 16px;
   background: rgba(28, 28, 32, 0.62);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -3702,19 +3733,20 @@ body.motion-reduced .btn-overlay:focus {
   box-shadow: 0 0 0 2px rgba(255, 159, 10, 0.35);
 }
 .home-continue-poster {
-  width: 54px;
-  height: 76px;
-  border-radius: 10px;
+  width: 48px;
+  height: 68px;
+  border-radius: 9px;
   object-fit: cover;
   flex-shrink: 0;
   margin-right: 10px;
   background: rgba(255, 255, 255, 0.08);
 }
 .home-continue-poster-ph {
+  display: -webkit-flex;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 11px;
   color: rgba(255, 255, 255, 0.72);
   text-align: center;
 }
@@ -3723,7 +3755,7 @@ body.motion-reduced .btn-overlay:focus {
   min-width: 0;
 }
 .home-continue-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: #f5f5f7;
   white-space: nowrap;
@@ -3731,7 +3763,7 @@ body.motion-reduced .btn-overlay:focus {
   text-overflow: ellipsis;
 }
 .home-continue-meta {
-  font-size: 12px;
+  font-size: 11px;
   color: rgba(235, 235, 245, 0.72);
   margin-top: 3px;
   white-space: nowrap;
@@ -3742,7 +3774,7 @@ body.motion-reduced .btn-overlay:focus {
   height: 4px;
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.14);
-  margin: 6px 0 8px;
+  margin: 5px 0 7px;
   overflow: hidden;
 }
 .home-continue-bar > span {
@@ -3751,13 +3783,15 @@ body.motion-reduced .btn-overlay:focus {
   background: #ff9f0a;
 }
 .home-continue-actions {
+  display: -webkit-flex;
   display: flex;
+  -webkit-flex-wrap: wrap;
   flex-wrap: wrap;
 }
 .home-continue-actions > button {
-  margin-right: 6px;
-  padding: 4px 9px;
-  font-size: 12px;
+  margin-right: 5px;
+  padding: 3px 8px;
+  font-size: 11px;
 }
 .poster-del-chip {
   display: inline-block;

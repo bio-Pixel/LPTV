@@ -4,7 +4,7 @@
  */
 'use strict';
 
-var CACHE_NAME = 'home-tv-shell-v4.7.0';
+var CACHE_NAME = 'home-tv-shell-v4.7.1';
 var APP_SHELL = [
   './',
   './index.html',
