@@ -1,0 +1,9 @@
+{
+	"status": 200,
+	"msg": "success",
+	"data": 
+		[
+			"https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+			"https://english-livebktx.cgtn.com/live/encgtn.m3u8"
+		]
+}

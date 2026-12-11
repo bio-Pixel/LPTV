@@ -1,0 +1,175 @@
+{
+  "importedAt": "2026-12-09T11:48:22.712514+00:00",
+  "sourceFile": "学习强国频道链接_m3u8_1796816737331.txt",
+  "fileItems": 31,
+  "catalogItems": 36,
+  "catalogURLs": 39,
+  "fileOriginAsDeclared": "https://live.yormb.cn",
+  "fileVerification": "Not network-tested in this import. File name is not proof of Xuexi official origin. Kept exact API URLs including query parameters; no guessed replacement URLs.",
+  "previouslySampledAdded": [
+    "吉林卫视",
+    "CCTV-1"
+  ],
+  "excludedFailedSamples": [
+    "三沙卫视",
+    "湖南卫视"
+  ],
+  "notes": "Jilin satellite merged with same-name TXT entry as alternate line. CCTV-1 has expiring signature and HTTP URL. Original four channels retained. Existing browser data merged on next load.",
+  "inputEntries": [
+    {
+      "name": "北京卫视",
+      "id": "bjws",
+      "url": "https://live.yormb.cn/?id=bjws&format=m3u8"
+    },
+    {
+      "name": "天津卫视",
+      "id": "tjws",
+      "url": "https://live.yormb.cn/?id=tjws&format=m3u8"
+    },
+    {
+      "name": "河北卫视",
+      "id": "hbws",
+      "url": "https://live.yormb.cn/?id=hbws&format=m3u8"
+    },
+    {
+      "name": "山西卫视",
+      "id": "sxws",
+      "url": "https://live.yormb.cn/?id=sxws&format=m3u8"
+    },
+    {
+      "name": "辽宁卫视",
+      "id": "lnws",
+      "url": "https://live.yormb.cn/?id=lnws&format=m3u8"
+    },
+    {
+      "name": "内蒙古卫视",
+      "id": "nmgws",
+      "url": "https://live.yormb.cn/?id=nmgws&format=m3u8"
+    },
+    {
+      "name": "吉林卫视",
+      "id": "jlws",
+      "url": "https://live.yormb.cn/?id=jlws&format=m3u8"
+    },
+    {
+      "name": "黑龙江卫视",
+      "id": "hljws",
+      "url": "https://live.yormb.cn/?id=hljws&format=m3u8"
+    },
+    {
+      "name": "东方卫视",
+      "id": "dfws",
+      "url": "https://live.yormb.cn/?id=dfws&format=m3u8"
+    },
+    {
+      "name": "江苏卫视",
+      "id": "jsws",
+      "url": "https://live.yormb.cn/?id=jsws&format=m3u8"
+    },
+    {
+      "name": "浙江卫视",
+      "id": "zjws",
+      "url": "https://live.yormb.cn/?id=zjws&format=m3u8"
+    },
+    {
+      "name": "安徽卫视",
+      "id": "ahws",
+      "url": "https://live.yormb.cn/?id=ahws&format=m3u8"
+    },
+    {
+      "name": "东南卫视",
+      "id": "dnws",
+      "url": "https://live.yormb.cn/?id=dnws&format=m3u8"
+    },
+    {
+      "name": "江西卫视",
+      "id": "jxws",
+      "url": "https://live.yormb.cn/?id=jxws&format=m3u8"
+    },
+    {
+      "name": "山东卫视",
+      "id": "sdws",
+      "url": "https://live.yormb.cn/?id=sdws&format=m3u8"
+    },
+    {
+      "name": "河南卫视",
+      "id": "henanws",
+      "url": "https://live.yormb.cn/?id=henanws&format=m3u8"
+    },
+    {
+      "name": "湖北卫视",
+      "id": "hubeiws",
+      "url": "https://live.yormb.cn/?id=hubeiws&format=m3u8"
+    },
+    {
+      "name": "广东卫视",
+      "id": "gdws",
+      "url": "https://live.yormb.cn/?id=gdws&format=m3u8"
+    },
+    {
+      "name": "广西卫视",
+      "id": "gxws",
+      "url": "https://live.yormb.cn/?id=gxws&format=m3u8"
+    },
+    {
+      "name": "海南卫视",
+      "id": "hainanws",
+      "url": "https://live.yormb.cn/?id=hainanws&format=m3u8"
+    },
+    {
+      "name": "四川卫视",
+      "id": "scws",
+      "url": "https://live.yormb.cn/?id=scws&format=m3u8"
+    },
+    {
+      "name": "贵州卫视",
+      "id": "gzws",
+      "url": "https://live.yormb.cn/?id=gzws&format=m3u8"
+    },
+    {
+      "name": "云南卫视",
+      "id": "ynws",
+      "url": "https://live.yormb.cn/?id=ynws&format=m3u8"
+    },
+    {
+      "name": "西藏卫视",
+      "id": "xzws",
+      "url": "https://live.yormb.cn/?id=xzws&format=m3u8"
+    },
+    {
+      "name": "陕西卫视",
+      "id": "shanxiws",
+      "url": "https://live.yormb.cn/?id=shanxiws&format=m3u8"
+    },
+    {
+      "name": "甘肃卫视",
+      "id": "gsws",
+      "url": "https://live.yormb.cn/?id=gsws&format=m3u8"
+    },
+    {
+      "name": "青海卫视",
+      "id": "qhws",
+      "url": "https://live.yormb.cn/?id=qhws&format=m3u8"
+    },
+    {
+      "name": "宁夏卫视",
+      "id": "nxws",
+      "url": "https://live.yormb.cn/?id=nxws&format=m3u8"
+    },
+    {
+      "name": "新疆卫视",
+      "id": "xjws",
+      "url": "https://live.yormb.cn/?id=xjws&format=m3u8"
+    },
+    {
+      "name": "兵团卫视",
+      "id": "btws",
+      "url": "https://live.yormb.cn/?id=btws&format=m3u8"
+    },
+    {
+      "name": "海峡卫视",
+      "id": "hxws",
+      "url": "https://live.yormb.cn/?id=hxws&format=m3u8"
+    }
+  ]
+}

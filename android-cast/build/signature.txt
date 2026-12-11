@@ -1,0 +1,16 @@
+Verifies
+Verified using v1 scheme (JAR signing): true
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=Pan Home TV Cast
+Signer #1 certificate SHA-256 digest: 0ca1be70e1a7c5d3ef9b9c9733854683ec82a37e51ca56b4fc4c93129307bf21
+Signer #1 certificate SHA-1 digest: d85de66e5bb75c67fbe48dca8d3b07eec90c1e5f
+Signer #1 certificate MD5 digest: 131728599aa1fe3b93bbaa043ec6f27d
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 3072
+Signer #1 public key SHA-256 digest: e88224ec31c1df4cca378775d4c82a69e6e62e92837e10fa0ae1e42ec9a84d5f
+Signer #1 public key SHA-1 digest: beb1cc135607c869b1c9f2541454dff63ae3fcc6
+Signer #1 public key MD5 digest: 2901306932db13d1a97bf382805924cf

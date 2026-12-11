@@ -1,0 +1,11 @@
+/* Home TV 1.0 | MIT | ES5 */
+(function(root){'use strict';
+function url(s){s=String(s||'').replace(/^\s+|\s+$/g,'');return /^https?:\/\/[^\s<>]+$/i.test(s)?s:'';}
+function mediaUrl(s,kind){return url(s)||(kind!=='vod'&&/^rtmp:\/\/[^\s<>]+$/i.test(String(s))?String(s):'');}
+function clean(x){var a=[],i,u;if(!x||typeof x!=='object'){return null;}for(i=0;i<(x.urls||[]).length&&i<20;i++){u=mediaUrl(x.urls[i],x.kind);if(u&&a.indexOf(u)<0){a.push(u);}}if(!a.length||!x.name){return null;}return {channelNumber:(x.channelNumber>=1&&x.channelNumber<=9999&&Math.floor(x.channelNumber)===x.channelNumber)?x.channelNumber:0,name:String(x.name).slice(0,120),kind:x.kind==='vod'?'vod':'live',group:String(x.group||'未分类').slice(0,80),urls:a,note:String(x.note||'').slice(0,240)};}
+function key(x){return x.kind+':'+x.name;}
+function merge(a,b,limit){var out=a.slice(0),i,j,k,n;for(i=0;i<b.length;i++){n=clean(b[i]);if(!n){continue;}k=-1;for(j=0;j<out.length;j++){if(key(out[j])===key(n)){k=j;break;}}if(k<0){if(out.length>=2000){throw Error('节目超过 2000 条，请分库管理');}out.push(n);}else{for(j=0;j<n.urls.length&&out[k].urls.length<(limit||20);j++){if(out[k].urls.indexOf(n.urls[j])<0){out[k].urls.push(n.urls[j]);}}out[k].group=n.group;if(n.note){out[k].note=n.note;}}}return out;}
+function m3u(text,kind){var lines=String(text).replace(/^\uFEFF/,'').split(/\r?\n/),out=[],meta=null,i,s,m,g;for(i=0;i<lines.length;i++){s=lines[i].replace(/^\s+|\s+$/g,'');if(/^#EXT-X-/i.test(s)){throw Error('这是 HLS 播放清单，请使用“添加节目”保存它的网址');}if(/^#EXTINF:/i.test(s)){m=s.match(/,(?![^\"]*\"(?:[^\"]*\"[^\"]*\")*[^\"]*$)(.*)$/);g=s.match(/group-title="([^"]*)"/i);meta={name:m&&m[1]?m[1]:'未命名节目',group:g?g[1]:'未分类',kind:kind,urls:[]};}else if(s&&s.charAt(0)!=='#'){if(!mediaUrl(s,kind)){throw Error('列表包含不支持的播放地址，请改成完整地址');}if(!meta){meta={name:'节目 '+(out.length+1),kind:kind,urls:[]};}meta.urls=[s];out.push(meta);meta=null;if(out.length>2000){throw Error('列表超过 2000 条');}}}if(!out.length){throw Error('没有找到可导入的节目');}return merge([],out);}
+function vlc(u){return 'vlc-x-callback://x-callback-url/stream?url='+encodeURIComponent(u);}
+var api={url:url,clean:clean,key:key,merge:merge,m3u:m3u,vlc:vlc};if(typeof module!=='undefined'&&module.exports){module.exports=api;}else{root.TV=api;}
+}(this));

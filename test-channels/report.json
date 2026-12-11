@@ -1,0 +1,303 @@
+{
+  "time": "2026-12-09T11:11:11.259363+00:00",
+  "network": "Execution environment has non-global synthetic peers (198.18.0.0/15). This is not a China Telecom/VPN-off/direct-connect test. IPv4-mapped IPv6 is rejected, not reported as native IPv6 success.",
+  "source_project": "https://yonsm.github.io/IPTV/online/gwjx.m3u8",
+  "official_player": "https://www.cgtn.com/tv",
+  "official_endpoint_list": "https://news.cgtn.com/tv/channel-en.json",
+  "channels": 1,
+  "results": [
+    {
+      "name": "CGTN 英语",
+      "group": "官方公开直播 · 待 iPad 实测",
+      "input_url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+      "family": 6,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/tv",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-en.json",
+        "scope": "Endpoint published by official live player for viewing; no media redistribution license asserted"
+      },
+      "valid": false,
+      "reason": "IPv4-mapped peer is not evidence of native IPv6 connectivity",
+      "traces": []
+    },
+    {
+      "name": "CGTN 英语",
+      "group": "官方公开直播 · 待 iPad 实测",
+      "input_url": "https://english-livebktx.cgtn.com/live/encgtn.m3u8",
+      "family": 6,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/tv",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-en.json",
+        "scope": "Endpoint published by official live player for viewing; no media redistribution license asserted"
+      },
+      "valid": false,
+      "reason": "IPv4-mapped peer is not evidence of native IPv6 connectivity",
+      "traces": []
+    },
+    {
+      "name": "CGTN 英语",
+      "group": "官方公开直播 · 待 iPad 实测",
+      "input_url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/tv",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-en.json",
+        "scope": "Endpoint published by official live player for viewing; no media redistribution license asserted"
+      },
+      "valid": true,
+      "url": "https://english-livebkali.cgtn.com/live/encgtn_1.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1280,
+        "height": 720
+      },
+      "sampled_segments": 2,
+      "score": 10000,
+      "traces": [
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_1.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_1.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_1279085.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_1279085.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_1279086.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_1279086.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_2.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_2.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_2279084.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_2279084.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_2279085.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_2279085.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_0.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_0.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_0279085.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_0279085.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_0279086.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_0279086.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_3.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_3.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_3279085.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_3279085.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_3279086.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_3279086.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true
+    },
+    {
+      "name": "CGTN 英语",
+      "group": "官方公开直播 · 待 iPad 实测",
+      "input_url": "https://english-livebktx.cgtn.com/live/encgtn.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/tv",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-en.json",
+        "scope": "Endpoint published by official live player for viewing; no media redistribution license asserted"
+      },
+      "valid": true,
+      "url": "https://english-livebktx.cgtn.com/live/encgtn_1.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1280,
+        "height": 720
+      },
+      "sampled_segments": 2,
+      "score": 10000,
+      "traces": [
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_1.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_1.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_172601.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_172601.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_172602.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_172602.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_2.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_2.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_272601.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_272601.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_272602.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_272602.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_0.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_0.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_072602.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_072602.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_072603.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_072603.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_3.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_3.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_372604.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_372604.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_372605.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_372605.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true
+    }
+  ],
+  "project_review": {
+    "public_selection_entries": 217,
+    "excluded": "Unidentified third-party relays, operator-private/multicast lists and unverified licensing; not treated as authorized public media",
+    "retained": "CGTN English URLs independently matched to official player endpoint list; for personal viewing test, not a redistribution grant"
+  }
+}

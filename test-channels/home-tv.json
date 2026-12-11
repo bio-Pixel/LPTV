@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "name": "CGTN 英语",
+      "kind": "live",
+      "group": "官方公开直播 · 待 iPad 实测",
+      "urls": [
+        "https://english-livebkali.cgtn.com/live/encgtn_1.m3u8",
+        "https://english-livebktx.cgtn.com/live/encgtn_1.m3u8"
+      ]
+    }
+  ],
+  "favorites": [],
+  "history": []
+}

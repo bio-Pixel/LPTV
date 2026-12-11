@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="stylesheet" href="style.css?v=ui2026">
+  <title>Home TV · 家庭换台遥控器</title>
+</head>
+<body>
+  <main id="household-phone">
+    <h1>家庭换台遥控器</h1>
+    <p id="household-status" class="status-line" role="status">正在查找电视…</p>
+    <div class="settings-card">
+      <div class="btn-row">
+        <button data-action="previousChannel" class="btn-primary">上一台</button>
+        <button data-action="nextChannel" class="btn-primary">下一台</button>
+      </div>
+      <label>频道编号或全名
+        <input id="station" maxlength="120" placeholder="例如 13 或 吉林卫视">
+      </label>
+      <div class="btn-row">
+        <button data-action="choose" class="btn-primary">换到此台</button>
+      </div>
+      <div class="btn-row">
+        <button data-action="togglePlay" class="btn-secondary">播放 / 暂停</button>
+        <button data-action="switchSource" class="btn-secondary">切换线路</button>
+        <button data-action="showChannelMenu" class="btn-secondary">频道菜单</button>
+      </div>
+    </div>
+  </main>
+  <script src="household.js"></script>
+</body>
+</html>

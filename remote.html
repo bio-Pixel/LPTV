@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="stylesheet" href="style.css?v=ui2026">
+  <title>Home TV · 手机遥控器</title>
+</head>
+<body>
+  <main id="phone">
+    <h1>Home TV 手机遥控器</h1>
+    <p class="hint"><a href="wifi-remote.html">家庭 Wi-Fi 免配对换台</a> · <a href="./">返回电视主页</a></p>
+    <details open class="settings-card">
+      <summary style="cursor:pointer;font-weight:700;font-size:18px;margin-bottom:10px;">与电视配对（WebRTC 直连）</summary>
+      <label>粘贴电视邀请<textarea id="signal-in" placeholder="粘贴 iPad 上生成的邀请文本"></textarea></label>
+      <div class="btn-row">
+        <button id="pair" class="btn-primary">生成回复</button>
+        <button id="disconnect" class="btn-secondary">断开</button>
+      </div>
+      <label>复制回复到电视<textarea id="signal-out" readonly></textarea></label>
+    </details>
+    <p id="pair-status" class="status-line" role="status"></p>
+    <div id="pad"></div>
+    <div class="settings-card">
+      <label>搜索或直达节目
+        <input id="query" placeholder="输入频道名或影片名">
+      </label>
+      <div class="btn-row">
+        <button id="search-channel" class="btn-secondary">查频道</button>
+        <button id="choose" class="btn-primary">播放此频道</button>
+        <button id="movies" class="btn-secondary">查影片</button>
+      </div>
+    </div>
+  </main>
+  <script src="pair.js?v=pair3"></script>
+</body>
+</html>

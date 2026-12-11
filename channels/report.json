@@ -1,0 +1,1241 @@
+{
+  "checkedAt": "2026-12-09T11:24:45.705572+00:00",
+  "network": "Developer-environment sampled media validation only; non-global synthetic peers observed; not a China Telecom/VPN-off verification.",
+  "note": "CGTN English already confirmed by user on iPad Safari and VLC; new channels still require iPad testing.",
+  "channels": 4,
+  "results": [
+    {
+      "name": "CGTN 英语",
+      "group": "官方公开直播 · 待 iPad 实测",
+      "input_url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+      "family": 6,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/tv",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-en.json",
+        "scope": "Endpoint published by official live player for viewing; no media redistribution license asserted"
+      },
+      "valid": false,
+      "reason": "IPv4-mapped peer is not evidence of native IPv6 connectivity",
+      "traces": [],
+      "selected": false,
+      "checkedAt": "2026-12-09T11:11:11.259363+00:00"
+    },
+    {
+      "name": "CGTN 英语",
+      "group": "官方公开直播 · 待 iPad 实测",
+      "input_url": "https://english-livebktx.cgtn.com/live/encgtn.m3u8",
+      "family": 6,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/tv",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-en.json",
+        "scope": "Endpoint published by official live player for viewing; no media redistribution license asserted"
+      },
+      "valid": false,
+      "reason": "IPv4-mapped peer is not evidence of native IPv6 connectivity",
+      "traces": [],
+      "selected": false,
+      "checkedAt": "2026-12-09T11:11:11.259363+00:00"
+    },
+    {
+      "name": "CGTN 英语",
+      "group": "国际 · 新闻",
+      "input_url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/tv",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-en.json",
+        "scope": "Endpoint published by official live player for viewing; no media redistribution license asserted"
+      },
+      "valid": true,
+      "url": "https://english-livebkali.cgtn.com/live/encgtn_1.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1280,
+        "height": 720
+      },
+      "sampled_segments": 2,
+      "score": 10000,
+      "traces": [
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_1.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_1.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_1279085.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_1279085.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_1279086.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_1279086.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_2.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_2.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_2279084.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_2279084.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_2279085.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_2279085.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_0.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_0.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_0279085.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_0279085.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_0279086.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_0279086.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_3.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_3.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_3279085.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_3279085.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/encgtn_3279086.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/encgtn_3279086.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "selected": true,
+      "checkedAt": "2026-12-09T11:11:11.259363+00:00"
+    },
+    {
+      "name": "CGTN 英语",
+      "group": "国际 · 新闻",
+      "input_url": "https://english-livebktx.cgtn.com/live/encgtn.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/tv",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-en.json",
+        "scope": "Endpoint published by official live player for viewing; no media redistribution license asserted"
+      },
+      "valid": true,
+      "url": "https://english-livebktx.cgtn.com/live/encgtn_1.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1280,
+        "height": 720
+      },
+      "sampled_segments": 2,
+      "score": 10000,
+      "traces": [
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_1.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_1.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_172601.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_172601.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_172602.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_172602.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_2.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_2.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_272601.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_272601.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_272602.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_272602.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_0.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_0.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_072602.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_072602.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_072603.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_072603.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_3.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_3.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_372604.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_372604.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/encgtn_372605.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/encgtn_372605.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "selected": true,
+      "checkedAt": "2026-12-09T11:11:11.259363+00:00"
+    },
+    {
+      "name": "吉林卫视",
+      "group": "吉林 · 中文",
+      "input_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1920,
+        "height": 1080
+      },
+      "sampled_segments": 2,
+      "score": 9640,
+      "traces": [
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/20260616T020028-1-25612546.ts?txSecret=f2983f2bfbd962db50bd06f310ef51f6&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/20260616T020028-1-25612546.ts?txSecret=f2983f2bfbd962db50bd06f310ef51f6&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/20260616T020028-1-25612547.ts?txSecret=d5de0e83a6a9887ca773a1bd2f958482&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/20260616T020028-1-25612547.ts?txSecret=d5de0e83a6a9887ca773a1bd2f958482&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": true,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "吉林都市频道",
+      "group": "吉林 · 中文",
+      "input_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1920,
+        "height": 1080
+      },
+      "sampled_segments": 2,
+      "score": 9640,
+      "traces": [
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/20260616T020028-1-25612532.ts?txSecret=4b98e40ad8ed9b1f827df5816e8ac4f4&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/20260616T020028-1-25612532.ts?txSecret=4b98e40ad8ed9b1f827df5816e8ac4f4&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/20260616T020028-1-25612533.ts?txSecret=d3ce40ba344c17f6be2ff799ce50a6d1&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/7e8474e6daea44ccaa5aa2300191439e/20260616T020028-1-25612533.ts?txSecret=d3ce40ba344c17f6be2ff799ce50a6d1&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": true,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "吉林生活频道",
+      "group": "吉林 · 中文",
+      "input_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1920,
+        "height": 1080
+      },
+      "sampled_segments": 2,
+      "score": 9640,
+      "traces": [
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/20260616T020028-1-25612493.ts?txSecret=37b452a7c706a460557963eb5516d198&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/20260616T020028-1-25612493.ts?txSecret=37b452a7c706a460557963eb5516d198&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/20260616T020028-1-25612494.ts?txSecret=7b3209ba941497016a896dbc6e0af2d6&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/0a76740c72b74fabae611845aa21e06a/20260616T020028-1-25612494.ts?txSecret=7b3209ba941497016a896dbc6e0af2d6&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": true,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "吉林影视频道",
+      "group": "吉林 · 中文",
+      "input_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1920,
+        "height": 1080
+      },
+      "sampled_segments": 2,
+      "score": 9640,
+      "traces": [
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/20260616T020028-1-25612483.ts?txSecret=473596a5faf9f46ce610a2d5fc46a34b&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/20260616T020028-1-25612483.ts?txSecret=473596a5faf9f46ce610a2d5fc46a34b&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/20260616T020028-1-25612484.ts?txSecret=b9bc9a890cbb29be83f7ea5b064dd645&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/906341e6f19b4c4bacdc89941eb85d12/20260616T020028-1-25612484.ts?txSecret=b9bc9a890cbb29be83f7ea5b064dd645&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": true,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "CGTN 纪录",
+      "group": "国际 · 纪录片",
+      "input_url": "https://english-livebkali.cgtn.com/live/doccgtn.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/channel/documentary",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-doc.json",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://english-livebkali.cgtn.com/live/doccgtn_1.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1280,
+        "height": 720
+      },
+      "sampled_segments": 2,
+      "score": 10000,
+      "traces": [
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_1.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_1.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_1279289.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_1279289.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_1279290.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_1279290.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_2.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_2.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_2279290.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_2279290.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_2279291.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_2279291.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_0.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_0.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_0279290.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_0279290.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_0279291.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_0279291.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_3.m3u8",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_3.m3u8",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_3279290.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_3279290.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebkali.cgtn.com/live/doccgtn_3279291.ts",
+          "final_url": "https://english-livebkali.cgtn.com/live/doccgtn_3279291.ts",
+          "peer_ip": "198.18.0.195",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": false,
+      "selected": true,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "吉林乡村频道",
+      "group": "吉林 · 中文",
+      "input_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1920,
+        "height": 1080
+      },
+      "sampled_segments": 2,
+      "score": 9640,
+      "traces": [
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/20260616T020028-1-25612484.ts?txSecret=b9bc9a890cbb29be83f7ea5b064dd645&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/20260616T020028-1-25612484.ts?txSecret=b9bc9a890cbb29be83f7ea5b064dd645&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/20260616T020028-1-25612485.ts?txSecret=2ea00c170c0789553da273989f3e4f73&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/3ffc4824dce54b92be185555923ce382/20260616T020028-1-25612485.ts?txSecret=2ea00c170c0789553da273989f3e4f73&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": true,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "长春综合",
+      "group": "吉林 · 中文",
+      "input_url": "http://stream2.jlntv.cn/jlcc/sd/live.m3u8?_upt=5f130ed71743082723",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "http://stream2.jlntv.cn/jlcc/sd/live.m3u8?_upt=5f130ed71743082723",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 720,
+        "height": 576
+      },
+      "sampled_segments": 2,
+      "score": 9856,
+      "traces": [
+        {
+          "url": "http://stream2.jlntv.cn/jlcc/sd/live.m3u8?_upt=5f130ed71743082723",
+          "final_url": "http://stream2.jlntv.cn/jlcc/sd/live.m3u8?_upt=5f130ed71743082723",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "http://stream2.jlntv.cn/jlcc_sd/1796813499/1796815463836.ts?_upt=377ef4521796822663",
+          "final_url": "http://stream2.jlntv.cn/jlcc_sd/1796813499/1796815463836.ts?_upt=377ef4521796822663",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "http://stream2.jlntv.cn/jlcc_sd/1796813499/1796815470889.ts?_upt=f345d75d1796822670",
+          "final_url": "http://stream2.jlntv.cn/jlcc_sd/1796813499/1796815470889.ts?_upt=f345d75d1796822670",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": true,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "吉林综艺·文化频道",
+      "group": "吉林 · 中文",
+      "input_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1920,
+        "height": 1080
+      },
+      "sampled_segments": 2,
+      "score": 9640,
+      "traces": [
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/index.m3u8?txSecret=a46b85f6cb84791b6a193569c3e1f228&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/1.m3u8?txSecret=bb6d6b3ba97636bb718f18ce872ae93d&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/20260616T020028-1-25612461.ts?txSecret=94a0922fa2ba0f008ffab5201ff8fe7a&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/20260616T020028-1-25612461.ts?txSecret=94a0922fa2ba0f008ffab5201ff8fe7a&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/20260616T020028-1-25612462.ts?txSecret=725410fed301549946ffb741215a6b43&txTime=6B19726F",
+          "final_url": "https://hls.avap.jilintv.cn/zqvk7vpj/channel/b3925adaf01e41f287f482f0aea3d233/20260616T020028-1-25612462.ts?txSecret=725410fed301549946ffb741215a6b43&txTime=6B19726F",
+          "peer_ip": "198.18.0.202",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": true,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "吉林新闻综合",
+      "group": "吉林 · 中文",
+      "input_url": "http://stream2.jlntv.cn/jilin1/sd/live.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "http://stream2.jlntv.cn/jilin1/sd/live.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 720,
+        "height": 576
+      },
+      "sampled_segments": 2,
+      "score": 9856,
+      "traces": [
+        {
+          "url": "http://stream2.jlntv.cn/jilin1/sd/live.m3u8",
+          "final_url": "http://stream2.jlntv.cn/jilin1/sd/live.m3u8",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "http://stream2.jlntv.cn/jilin1_sd/1796813543/1796815464549.ts?_upt=59c655791796822664",
+          "final_url": "http://stream2.jlntv.cn/jilin1_sd/1796813543/1796815464549.ts?_upt=59c655791796822664",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "http://stream2.jlntv.cn/jilin1_sd/1796813543/1796815468955.ts?_upt=8cc42a731796822668",
+          "final_url": "http://stream2.jlntv.cn/jilin1_sd/1796813543/1796815468955.ts?_upt=8cc42a731796822668",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": false,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "吉林新闻综合",
+      "group": "中文 · 地方台",
+      "input_url": "https://stream2.jlntv.cn/jilin1/sd/live.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://stream2.jlntv.cn/jilin1/sd/live.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 720,
+        "height": 576
+      },
+      "sampled_segments": 2,
+      "score": 9856,
+      "traces": [
+        {
+          "url": "https://stream2.jlntv.cn/jilin1/sd/live.m3u8",
+          "final_url": "https://stream2.jlntv.cn/jilin1/sd/live.m3u8",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://stream2.jlntv.cn/jilin1_sd/1796813543/1796815464549.ts?_upt=59c655791796822664",
+          "final_url": "https://stream2.jlntv.cn/jilin1_sd/1796813543/1796815464549.ts?_upt=59c655791796822664",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://stream2.jlntv.cn/jilin1_sd/1796813543/1796815468955.ts?_upt=8cc42a731796822668",
+          "final_url": "https://stream2.jlntv.cn/jilin1_sd/1796813543/1796815468955.ts?_upt=8cc42a731796822668",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": false,
+      "selected": true,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "四平新闻综合",
+      "group": "吉林 · 中文",
+      "input_url": "http://stream2.jlntv.cn/sptv/sd/live.m3u8?_upt=2ea51c5c1743066817",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "http://stream2.jlntv.cn/sptv/sd/live.m3u8?_upt=2ea51c5c1743066817",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 720,
+        "height": 576
+      },
+      "sampled_segments": 2,
+      "score": 9856,
+      "traces": [
+        {
+          "url": "http://stream2.jlntv.cn/sptv/sd/live.m3u8?_upt=2ea51c5c1743066817",
+          "final_url": "http://stream2.jlntv.cn/sptv/sd/live.m3u8?_upt=2ea51c5c1743066817",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "http://stream2.jlntv.cn/sptv_sd/1796813540/1796815467037.ts?_upt=2eb7d2bd1796822667",
+          "final_url": "http://stream2.jlntv.cn/sptv_sd/1796813540/1796815467037.ts?_upt=2eb7d2bd1796822667",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "http://stream2.jlntv.cn/sptv_sd/1796813540/1796815474121.ts?_upt=ad36ab361796822674",
+          "final_url": "http://stream2.jlntv.cn/sptv_sd/1796813540/1796815474121.ts?_upt=ad36ab361796822674",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": true,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "辽源新闻综合",
+      "group": "吉林 · 中文",
+      "input_url": "http://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "http://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1280,
+        "height": 720
+      },
+      "sampled_segments": 2,
+      "score": 10000,
+      "traces": [
+        {
+          "url": "http://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8",
+          "final_url": "http://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "http://stream2.jlntv.cn/forbid/51c604b0/84.ts?_upt=3e065fde1796822666",
+          "final_url": "http://stream2.jlntv.cn/forbid/51c604b0/84.ts?_upt=3e065fde1796822666",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "http://stream2.jlntv.cn/forbid/51c604b0/85.ts?_upt=000c04fd1796822676",
+          "final_url": "http://stream2.jlntv.cn/forbid/51c604b0/85.ts?_upt=000c04fd1796822676",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": false,
+      "selected": false,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "辽源新闻综合",
+      "group": "中文 · 地方台",
+      "input_url": "https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.jlntv.cn/",
+        "endpoint_evidence": "https://www.jlntv.cn/",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1280,
+        "height": 720
+      },
+      "sampled_segments": 2,
+      "score": 10000,
+      "traces": [
+        {
+          "url": "https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8",
+          "final_url": "https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://stream2.jlntv.cn/forbid/51c604b0/84.ts?_upt=3e065fde1796822666",
+          "final_url": "https://stream2.jlntv.cn/forbid/51c604b0/84.ts?_upt=3e065fde1796822666",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://stream2.jlntv.cn/forbid/51c604b0/85.ts?_upt=000c04fd1796822676",
+          "final_url": "https://stream2.jlntv.cn/forbid/51c604b0/85.ts?_upt=000c04fd1796822676",
+          "peer_ip": "198.18.0.203",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": false,
+      "selected": true,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    },
+    {
+      "name": "CGTN 纪录",
+      "group": "国际 · 纪录片",
+      "input_url": "https://english-livebktx.cgtn.com/live/doccgtn.m3u8",
+      "family": 4,
+      "authorization": {
+        "basis": "official-public-viewing",
+        "evidence": "https://www.cgtn.com/channel/documentary",
+        "endpoint_evidence": "https://news.cgtn.com/tv/channel-doc.json",
+        "scope": "Official website public player for personal viewing; redistribution rights not asserted"
+      },
+      "valid": true,
+      "url": "https://english-livebktx.cgtn.com/live/doccgtn_1.m3u8",
+      "codecs": {
+        "video": "h264",
+        "audio": "aac",
+        "width": 1280,
+        "height": 720
+      },
+      "sampled_segments": 2,
+      "score": 10000,
+      "traces": [
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_1.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_1.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_1299237.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_1299237.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_1299238.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_1299238.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_2.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_2.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_2299237.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_2299237.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_2299238.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_2299238.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_0.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_0.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_0299238.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_0299238.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_0299239.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_0299239.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_3.m3u8",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_3.m3u8",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_3299239.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_3299239.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        },
+        {
+          "url": "https://english-livebktx.cgtn.com/live/doccgtn_3299240.ts",
+          "final_url": "https://english-livebktx.cgtn.com/live/doccgtn_3299240.ts",
+          "peer_ip": "198.18.0.196",
+          "http_status": 200,
+          "redirects": 0,
+          "transport_note": "Non-global/synthetic peer observed; direct public connectivity not established"
+        }
+      ],
+      "safari_preferred": true,
+      "expiring": false,
+      "selected": true,
+      "checkedAt": "2026-12-09T11:24:45.705572+00:00"
+    }
+  ],
+  "excluded": "Expiring signed source URLs, non-HTTPS outputs, unsuccessful or non-native mapped IPv6 results are not added to built-in catalog."
+}

@@ -1,0 +1,49 @@
+name: Deploy Home TV Static Site
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Assemble clean static bundle
+        run: |
+          mkdir -p _site/data _site/assets/backgrounds _site/channels _site/scanner
+          cp index.html style.css manifest.json icon.png service-worker.js _site/
+          cp remote.html wifi-remote.html _site/
+          cp i18n.js core.js catalog.js resolver.js deletions.js app.js updater.js calendar.js weather.js libretv.js tv.js cinema.js ui.js keys.js pair.js movies.js household.js _site/
+          cp assets/backgrounds/jiuzhaigou-wallpaper.jpg _site/assets/backgrounds/
+          cp data/version.json data/channels.json data/channels.m3u data/config.json _site/data/
+          cp channels/README.md _site/channels/
+          cp scanner/README.md _site/scanner/
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

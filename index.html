@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="LPTV">
+  <meta name="theme-color" content="#0b0d11">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/lptv-app-180.png?v=4.2.4">
+  <link rel="icon" type="image/png" sizes="180x180" href="assets/icons/lptv-app-180.png?v=4.2.4">
+  <link rel="manifest" href="manifest.json?v=4.2.4">
+  <link rel="stylesheet" href="style.css?v=4.5.0">
+  <title>LPTV</title>
+</head>
+<body>
+
+  <!-- Jiuzhaigou Wallpaper Layer (relative bundled JPEG, never absolute Mac path) -->
+  <div class="wallpaper-bg" aria-hidden="true"></div>
+  <div class="wallpaper-scrim" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       VIEW 1: FOUR-COLUMN LIQUID GLASS HOME LAUNCHER
+       ========================================================= -->
+  <section id="view-home" class="home-screen" aria-label="Home TV 桌面">
+    <header class="home-header">
+      <div class="home-brand">
+        <img src="assets/lptv-logo.png" class="home-brand-logo" alt="LPTV">
+        <span class="home-brand-name">LPTV</span>
+      </div>
+
+      <div class="home-header-right">
+        <span id="home-net-status" class="net-status" aria-live="polite">
+          <span class="net-dot" id="home-net-dot" aria-hidden="true"></span>
+          <span id="home-net-label">在线</span>
+        </span>
+        <button type="button" id="home-update-pill" class="update-pill" hidden>发现更新</button>
+        <button type="button" id="home-cast-btn" class="btn-glass-sm btn-orange-outline" aria-label="投屏到电视" style="margin-right:8px;">投屏</button>
+        <button type="button" id="weather-refresh-btn" class="icon-btn-glass" aria-label="刷新天气" title="刷新天气">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        </button>
+        <button type="button" id="manage" class="icon-btn-glass" aria-label="设置" title="设置">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- FOUR BALANCED COLUMNS -->
+    <div class="bento-stage">
+      <div class="four-col-grid" role="main" aria-label="主界面">
+
+        <!-- COLUMN 1: Live TV Full-Height Vertical Glass Tile (Dynamic Artwork) -->
+        <div class="bento-col col-app">
+          <button type="button" id="launch-tv" class="glass-panel app-tile app-tile-dynamic">
+            <span class="tile-art-stage" aria-hidden="true">
+              <img id="tv-art-a" class="tile-art-img" alt="">
+              <img id="tv-art-b" class="tile-art-img" alt="">
+              <span class="tile-art-scrim"></span>
+            </span>
+            <span class="app-tile-top">
+              <span class="app-tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="6" width="30" height="20" rx="3.5"></rect>
+                  <polygon points="15 12.5 23 16 15 19.5 15 12.5" fill="currentColor" stroke="none"></polygon>
+                  <line x1="12" y1="30.5" x2="24" y2="30.5"></line>
+                </svg>
+              </span>
+              <span id="tv-art-badge" class="app-tile-badge" hidden>直播</span>
+            </span>
+            <span class="app-tile-body">
+              <strong class="app-tile-title">电视直播</strong>
+              <span class="app-tile-en">LIVE TV</span>
+            </span>
+            <span class="app-tile-foot" id="home-tv-ready">上次观看 · 01 CCTV-1</span>
+          </button>
+        </div>
+
+        <!-- COLUMN 2: Online Movies Full-Height Vertical Glass Tile (Dynamic LibreTV Poster) -->
+        <div class="bento-col col-app">
+          <button type="button" id="launch-cinema" class="glass-panel app-tile app-tile-dynamic">
+            <span class="tile-art-stage" aria-hidden="true">
+              <img id="vod-art-a" class="tile-art-img" alt="">
+              <img id="vod-art-b" class="tile-art-img" alt="">
+              <span class="tile-art-scrim"></span>
+            </span>
+            <span class="app-tile-top">
+              <span class="app-tile-icon" aria-hidden="true">
+                <svg viewBox="0 0 36 36" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="8" width="28" height="22" rx="3.5"></rect>
+                  <line x1="4" y1="15" x2="32" y2="15"></line>
+                  <line x1="11" y1="8" x2="15" y2="15"></line>
+                  <line x1="21" y1="8" x2="25" y2="15"></line>
+                </svg>
+              </span>
+              <span id="vod-art-badge" class="app-tile-badge" hidden>热门推荐</span>
+            </span>
+            <span class="app-tile-body">
+              <strong class="app-tile-title">在线影视</strong>
+              <span class="app-tile-en">ON DEMAND</span>
+            </span>
+            <span class="app-tile-foot" id="home-cinema-sub">热门推荐 · LibreTV</span>
+          </button>
+        </div>
+
+        <!-- COLUMN 3: Four Equal Stacked Glass Widgets (Remote Pair, Beijing Time, California Time, Lunar Calendar) -->
+        <div class="bento-col col-time">
+          <!-- Widget 1 (Top): Standalone Mobile Remote Pairing Code -->
+          <button type="button" id="widget-remote-pair" class="glass-panel remote-pair-widget" aria-label="手机遥控配对码，点击刷新">
+            <div class="widget-label-row rpair-head">
+              <span class="widget-label rpair-title">
+                <span id="home-pair-dot" class="clock-pair-dot" aria-hidden="true"></span>
+                <span>手机遥控配对码</span>
+              </span>
+              <span class="widget-sublabel">REMOTE</span>
+            </div>
+            <strong id="home-pair-code" class="rpair-code">------</strong>
+            <span id="home-pair-sub" class="rpair-sub">/remote · 点击刷新配对码</span>
+          </button>
+
+          <!-- Widget 2: Beijing Time -->
+          <div class="glass-panel clock-widget" aria-label="北京时间">
+            <div class="widget-label-row">
+              <span class="widget-label">北京时间</span>
+              <span class="widget-sublabel">BEIJING</span>
+            </div>
+            <div id="clock-beijing-time" class="clock-digits">--:--</div>
+            <div id="clock-beijing-date" class="clock-date">加载中…</div>
+          </div>
+
+          <!-- Widget 3: California Time (Auto DST) -->
+          <div class="glass-panel clock-widget" aria-label="加州时间">
+            <div class="widget-label-row">
+              <span class="widget-label">加州时间</span>
+              <span class="widget-sublabel">CALIFORNIA</span>
+            </div>
+            <div id="clock-ca-time" class="clock-digits">--:--</div>
+            <div id="clock-ca-date" class="clock-date">加载中…</div>
+          </div>
+
+          <!-- Widget 4 (Bottom): Beijing Gregorian + Lunar Calendar -->
+          <button type="button" id="widget-calendar" class="glass-panel calendar-widget" aria-label="打开万年历">
+            <div class="cal-left">
+              <span id="cal-ym" class="cal-ym">2026年12月</span>
+              <strong id="cal-day" class="cal-day">10</strong>
+            </div>
+            <div class="cal-right">
+              <span id="cal-weekday" class="cal-weekday">周四</span>
+              <span id="cal-lunar" class="cal-lunar">农历 冬月初二</span>
+              <span id="cal-zodiac" class="cal-zodiac">丙午年 · 马年</span>
+              <span id="cal-special" class="cal-special-pill" hidden></span>
+            </div>
+          </button>
+        </div>
+
+        <!-- COLUMN 4: Two Vertically Stacked Weather Glass Widgets -->
+        <div class="bento-col col-weather">
+          <!-- Weather Widget 1: Harbin -->
+          <div class="glass-panel weather-widget" aria-label="哈尔滨天气">
+            <div class="weather-top">
+              <div>
+                <div class="weather-city">哈尔滨 <span class="weather-en">HARBIN</span></div>
+                <div id="w-harbin-cond" class="weather-cond">正在获取…</div>
+              </div>
+              <div class="weather-now-right">
+                <span id="w-harbin-icon" class="weather-icon" aria-hidden="true"></span>
+                <strong id="w-harbin-temp" class="weather-temp">--°</strong>
+              </div>
+            </div>
+            <div id="w-harbin-hl" class="weather-hl"></div>
+            <div id="w-harbin-forecast" class="weather-forecast"></div>
+            <div id="w-harbin-meta" class="weather-meta"></div>
+          </div>
+
+          <!-- Weather Widget 2: San Diego -->
+          <div class="glass-panel weather-widget" aria-label="圣地亚哥天气">
+            <div class="weather-top">
+              <div>
+                <div class="weather-city">圣地亚哥 <span class="weather-en">SAN DIEGO</span></div>
+                <div id="w-sandiego-cond" class="weather-cond">正在获取…</div>
+              </div>
+              <div class="weather-now-right">
+                <span id="w-sandiego-icon" class="weather-icon" aria-hidden="true"></span>
+                <strong id="w-sandiego-temp" class="weather-temp">--°</strong>
+              </div>
+            </div>
+            <div id="w-sandiego-hl" class="weather-hl"></div>
+            <div id="w-sandiego-forecast" class="weather-forecast"></div>
+            <div id="w-sandiego-meta" class="weather-meta"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </section>
+
+  <!-- =========================================================
+       MONTHLY PERPETUAL CALENDAR MODAL
+       ========================================================= -->
+  <div id="calendar-modal" class="glass-modal-backdrop" hidden>
+    <div class="glass-panel glass-modal-card pcal-modal">
+      <div class="pcal-header">
+        <button type="button" id="cal-modal-prev" class="btn-glass-sm">上月</button>
+        <h2 id="perpetual-heading" class="pcal-title">2026年12月</h2>
+        <div class="pcal-header-actions">
+          <button type="button" id="cal-modal-today" class="btn-glass-sm">今天</button>
+          <button type="button" id="cal-modal-next" class="btn-glass-sm">下月</button>
+          <button type="button" id="cal-modal-close" class="btn-glass-sm btn-orange-outline">关闭</button>
+        </div>
+      </div>
+      <div class="pcal-weekdays">
+        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+      </div>
+      <div id="perpetual-grid" class="pcal-grid"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VIEW 2: INTEGRATED ONLINE MOVIES (LIBRETV v2.24.3)
+       ========================================================= -->
+  <section id="view-cinema" class="cinema-screen" aria-label="在线影视" hidden>
+    <div class="cinema-topbar">
+      <div class="cinema-topbar-left">
+        <button type="button" id="cinema-back" class="btn-glass">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>返回桌面</span>
+        </button>
+        <div class="cinema-title-group">
+          <h1 class="cinema-heading">在线影视</h1>
+          <span id="cinema-conn-pill" class="conn-pill">正在检测 LibreTV…</span>
+        </div>
+      </div>
+      <div class="cinema-topbar-right">
+        <button type="button" id="cinema-check-btn" class="btn-glass-sm">刷新状态</button>
+        <a id="cinema-web-fallback" class="button btn-glass-sm" href="http://8.145.55.35:8080/" target="_blank" rel="noopener">临时网页入口 · LibreTV</a>
+      </div>
+    </div>
+
+    <!-- Interactive LibreTV Authentication Panel (zero hardcoded password) -->
+    <div id="cinema-auth-box" class="glass-panel cinema-auth-card" hidden>
+      <div class="auth-copy">
+        <strong>登录 LibreTV 以启用搜索与选集</strong>
+        <p id="cinema-http-warn" class="hint-warn">安全提示：当前服务为 HTTP 明文地址，请仅在可信网络登录，不保存密码至本地或仓库。</p>
+      </div>
+      <form id="cinema-auth-form" class="auth-form">
+        <input id="cinema-password" type="password" autocomplete="off" placeholder="输入 LibreTV 访问密码" aria-label="LibreTV 访问密码">
+        <button type="submit" class="btn-glass btn-orange-outline">登录</button>
+      </form>
+    </div>
+
+    <!-- Search Bar + Tabs + Reduced-Resource Poster Toggle -->
+    <div class="glass-panel cinema-controls">
+      <form id="cinema-search-form" class="cinema-search-row">
+        <input id="cinema-query" type="search" maxlength="100" placeholder="搜索电影、电视剧、纪录片（默认并发检索全部已授权源）" aria-label="搜索影片">
+        <button type="submit" class="btn-glass btn-orange-outline">搜索</button>
+        <button type="button" id="cinema-osk-toggle" class="btn-glass-sm">屏幕键盘</button>
+      </form>
+
+      <div id="cinema-sources-bar" class="cinema-sources" hidden></div>
+      <div id="cinema-osk" class="cinema-osk" hidden></div>
+      <div id="cinema-terms-bar" class="cinema-terms" hidden></div>
+
+      <div class="cinema-subbar">
+        <div class="cinema-tabs" role="tablist">
+          <button type="button" class="glass-tab is-active" data-cinema-tab="trending" aria-pressed="true">热门推荐</button>
+          <button type="button" class="glass-tab" data-cinema-tab="search" aria-pressed="false">搜索结果</button>
+          <button type="button" class="glass-tab" data-cinema-tab="continue" aria-pressed="false">继续观看</button>
+          <button type="button" class="glass-tab" data-cinema-tab="favorites" aria-pressed="false">我的收藏</button>
+          <button type="button" class="glass-tab" data-cinema-tab="history" aria-pressed="false">观看历史</button>
+        </div>
+        <label class="poster-toggle"><input type="checkbox" id="cinema-posters-toggle" checked> 加载封面海报</label>
+      </div>
+    </div>
+
+    <p id="cinema-status" class="cinema-status" role="status" aria-live="polite"></p>
+
+    <!-- Milestone 1: Trending Now (Verified LibreTV /api/hot-list via Same-Origin /api/vod/trending) -->
+    <div id="trending-section" class="trending-section">
+      <div class="trending-head">
+        <div>
+          <h2 class="trending-title">热门推荐 <span class="trending-en">TRENDING NOW</span></h2>
+          <span id="trending-meta" class="trending-meta"></span>
+        </div>
+        <div class="trending-switches">
+          <button type="button" class="btn-glass-sm btn-orange-outline" data-hotlist-id="douban_movie_weekly" aria-pressed="true">一周口碑电影</button>
+          <button type="button" class="btn-glass-sm" data-hotlist-id="douban_tv_chinese" aria-pressed="false">华语剧集</button>
+          <button type="button" class="btn-glass-sm" data-hotlist-id="douban_tv_global" aria-pressed="false">全球剧集</button>
+          <button type="button" class="btn-glass-sm" data-hotlist-id="douban_show_chinese" aria-pressed="false">国内综艺</button>
+          <button type="button" class="btn-glass-sm" data-hotlist-id="douban_show_global" aria-pressed="false">国外综艺</button>
+          <button type="button" class="btn-glass-sm" data-hotlist-id="baidu_teleplay" aria-pressed="false">百度热播剧</button>
+          <button type="button" id="trending-refresh-btn" class="btn-glass-sm">刷新</button>
+        </div>
+      </div>
+      <div id="trending-empty" class="glass-panel cinema-empty" hidden>
+        <p id="trending-empty-text">正在连接 LibreTV 获取实时热门推荐…</p>
+      </div>
+      <div id="trending-grid" class="poster-grid"></div>
+    </div>
+
+    <div id="cinema-empty" class="glass-panel cinema-empty" hidden>
+      <p id="cinema-empty-text">输入片名搜索 LibreTV 已授权片源。</p>
+    </div>
+
+    <div id="cinema-grid" class="poster-grid" hidden></div>
+
+    <div id="cinema-pager" class="pager-bar" hidden>
+      <button type="button" id="cinema-prev" class="btn-glass-sm">上一页</button>
+      <span id="cinema-page-label" class="page-label">1 / 1</span>
+      <button type="button" id="cinema-next" class="btn-glass-sm">下一页</button>
+    </div>
+
+    <!-- Movie & Series Detail Modal -->
+    <div id="cinema-detail" class="glass-modal-backdrop" hidden>
+      <div class="glass-panel glass-modal-card cd-modal">
+        <div class="cd-top">
+          <button type="button" id="cd-close-btn" class="btn-glass-sm">返回列表</button>
+          <button type="button" id="cd-cast-btn" class="btn-glass-sm btn-orange-outline">投屏到电视</button>
+          <span id="cd-playback-mode" class="cd-mode-tag">直连原站播放</span>
+        </div>
+        <div class="cd-body">
+          <div id="cd-cover-wrap" class="cd-cover-wrap" hidden></div>
+          <div class="cd-info">
+            <h2 id="cd-title" class="cd-title"></h2>
+            <p id="cd-meta" class="cd-meta"></p>
+            <p id="cd-desc" class="cd-desc"></p>
+            <div id="cd-vod-matches" class="cd-matches" hidden></div>
+            <div class="btn-row">
+              <button type="button" id="cd-play-btn" class="btn-glass btn-orange-outline">立即播放</button>
+              <button type="button" id="cd-cast-main-btn" class="btn-glass btn-orange-outline">投屏到电视</button>
+              <button type="button" id="cd-fav-btn" class="btn-glass">☆ 收藏</button>
+              <a id="cd-vlc-btn" class="button btn-glass" href="#">用 VLC 打开</a>
+              <button type="button" id="cd-copy-btn" class="btn-glass" hidden>复制播放地址</button>
+            </div>
+            <p id="cd-stream-diag" class="cd-stream-diag" hidden></p>
+            <h3 class="cd-ep-heading">选集与可用片源</h3>
+            <div id="cd-episodes" class="cd-episodes"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- =========================================================
+       VIEW 3: SETTINGS (TWO-PANE GLASS SETTINGS)
+       ========================================================= -->
+  <section id="settings" class="settings-screen" aria-label="系统设置" hidden>
+    <div class="settings-topbar">
+      <button type="button" id="settings-back" class="btn-glass">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span data-i18n="btnReturnHome">返回桌面</span>
+      </button>
+      <div class="settings-heading-wrap">
+        <h2 class="screen-title" data-i18n="settingsTitle">系统设置</h2>
+        <p class="screen-sub" data-i18n="setSubNotice">本应用独立运行于 iPad，不依赖常驻 Mac；仅播放已授权直播与影视资源。</p>
+      </div>
+    </div>
+
+    <div class="settings-layout">
+      <aside class="glass-panel settings-sidebar" role="tablist" aria-label="设置分类">
+        <button type="button" class="settings-tab is-active" data-settings-pane="display" role="tab" aria-selected="true" data-i18n="setTabDisplay">播放与视觉</button>
+        <button type="button" class="settings-tab" data-settings-pane="libretv" role="tab" aria-selected="false">LibreTV 影视</button>
+        <button type="button" class="settings-tab" data-settings-pane="updates" role="tab" aria-selected="false" data-i18n="setTabUpdates">频道与更新</button>
+        <button type="button" class="settings-tab" data-settings-pane="remote" role="tab" aria-selected="false" data-i18n="setTabRemote">遥控器诊断</button>
+        <button type="button" class="settings-tab" data-settings-pane="backup" role="tab" aria-selected="false" data-i18n="setTabBackup">导入与备份</button>
+      </aside>
+
+      <div class="settings-content">
+        <!-- Pane 1: Display, Glass Level & Live TV -->
+        <div class="settings-pane" data-pane="display">
+          <h3>视觉渲染与直播偏好</h3>
+          <div class="glass-panel settings-card">
+            <div class="setting-row">
+              <label for="ui-glass-mode">玻璃渲染级别</label>
+              <select id="ui-glass-mode">
+                <option value="auto">自动（现代浏览器液态玻璃 / iOS 12 轻量化玻璃）</option>
+                <option value="enhanced">液态玻璃（Enhanced Liquid Glass）</option>
+                <option value="light">轻量化模拟玻璃（推荐 iPad mini 2 省电流畅）</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="ui-motion-mode">界面动效级别</label>
+              <select id="ui-motion-mode">
+                <option value="auto">自动（现代设备完整动效 / iOS 12 减弱动效）</option>
+                <option value="full">完整动效（Full Motion）</option>
+                <option value="reduced">减弱动效（Reduced Motion · 推荐旧款 iPad）</option>
+                <option value="off">关闭动效（Animation Off）</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="ui-playback-profile">直播稳定播放策略</label>
+              <select id="ui-playback-profile">
+                <option value="auto">自动识别设备（iPad mini 2 自动启用旧设备稳定模式）</option>
+                <option value="legacy">旧设备稳定模式（45s 起播 / 25s 缓冲容忍 / 同源重连 3 次）</option>
+                <option value="modern">现代设备模式（15s 起播 / 10s 缓冲容忍 / 同源重连 2 次）</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="ui-vod-autonext">点播自动连播下一集</label>
+              <select id="ui-vod-autonext">
+                <option value="5">5 秒倒计时自动连播（默认）</option>
+                <option value="10">10 秒倒计时自动连播</option>
+                <option value="0">关闭自动连播</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="ui-artwork-interval">桌面动态海报轮播</label>
+              <select id="ui-artwork-interval">
+                <option value="25">每 25 秒切换（默认）</option>
+                <option value="20">每 20 秒切换</option>
+                <option value="30">每 30 秒切换</option>
+                <option value="60">每 60 秒切换</option>
+                <option value="0">关闭自动轮播（静态封面）</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <label for="ui-lang" data-i18n="setLangLabel">界面语言 / Language</label>
+              <select id="ui-lang">
+                <option value="zh">简体中文（默认）</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+            <div class="setting-row setting-check">
+              <label><input type="checkbox" id="ui-fallback-btn" checked> <span data-i18n="setFallbackBtnLabel">播放时显示左下角轻量化「频道」快捷按钮（推荐 iPad 开启）</span></label>
+            </div>
+            <div class="setting-row setting-check">
+              <label><input type="checkbox" id="ui-low-resource"> <span data-i18n="setLowResLabel">低资源模式（禁用动效与海报，适合旧款 iPad）</span></label>
+            </div>
+            <div class="setting-row">
+              <label for="tv-delay" data-i18n="setAutoHideLabel">频道菜单自动隐藏等待（秒）</label>
+              <input id="tv-delay" type="number" min="2" max="30" value="8">
+            </div>
+            <div class="setting-row">
+              <label for="tv-digit-timeout" data-i18n="setDigitTimeoutLabel">数字选台确认等待（毫秒）</label>
+              <input id="tv-digit-timeout" type="number" min="800" max="5000" step="100" value="1500">
+            </div>
+          </div>
+
+          <div class="glass-panel settings-card">
+            <h4 data-i18n="setChannelNumTitle">当前直播频道编号</h4>
+            <div class="inline-form">
+              <input id="tv-number" type="number" min="1" max="9999" placeholder="频道编号 (1–9999)">
+              <button type="button" id="tv-renumber" class="btn-glass btn-orange-outline" data-i18n="setSaveNum">保存当前频道编号</button>
+            </div>
+            <p id="tv-settings-status" class="status-line" role="status"></p>
+          </div>
+          <div class="glass-panel settings-card">
+            <h4>直播与播放状态诊断</h4>
+            <div class="btn-row">
+              <button type="button" id="playback-diag-refresh" class="btn-glass btn-orange-outline">刷新诊断快照</button>
+              <button type="button" id="playback-diag-copy" class="btn-glass">复制诊断信息</button>
+            </div>
+            <pre id="playback-diag-out" class="diag-pre">点击「刷新诊断快照」查看当前状态机、缓冲、重试与媒体错误码。</pre>
+          </div>
+        </div>
+
+        <!-- Pane 2: LibreTV Production Service Configuration -->
+        <div class="settings-pane" data-pane="libretv" hidden>
+          <h3>LibreTV 服务与直连配置</h3>
+          <div class="glass-panel settings-card">
+            <p class="hint">默认连接您已部署的 LibreTV v2.24.3（阿里云 ECS 仅承担搜索与元数据，视频默认直连原站以保护 Shiny 科研服务并控制公网流量成本）。访问密码绝不保存在代码或仓库中。</p>
+            <label>LibreTV 服务地址
+              <input id="ltv-base-url" type="url" placeholder="http://8.145.55.35:8080">
+            </label>
+            <label>默认已授权点播源名称
+              <input id="ltv-source-name" placeholder="红牛资源">
+            </label>
+            <label>自定义源 API 地址（可选，留空自动使用服务器预置源）
+              <input id="ltv-custom-source" type="url" placeholder="留空自动读取 /api/status 中的预置源">
+            </label>
+            <label class="setting-check">
+              <input type="checkbox" id="ltv-allow-proxy">
+              <span>启用服务端视频代理（默认关闭；开启将通过阿里云 ECS 中转视频，可能产生云流量费用）</span>
+            </label>
+            <div class="btn-row">
+              <button type="button" id="ltv-save-btn" class="btn-glass btn-orange-outline">保存配置</button>
+              <button type="button" id="ltv-test-btn" class="btn-glass">测试连接</button>
+              <button type="button" id="ltv-logout-btn" class="btn-glass">退出登录</button>
+            </div>
+            <p id="ltv-settings-status" class="status-line" role="status"></p>
+          </div>
+        </div>
+
+        <!-- Pane 3: Channels & Remote Updates -->
+        <div class="settings-pane" data-pane="updates" hidden>
+          <h3 data-i18n="setUpdatesHeading">版本与远程频道更新</h3>
+          <div class="glass-panel settings-card">
+            <div class="version-grid">
+              <div class="ver-item">
+                <span class="ver-label">应用版本</span>
+                <strong id="ver-app" class="ver-val">3.0.0</strong>
+              </div>
+              <div class="ver-item">
+                <span class="ver-label">本机频道库</span>
+                <strong id="ver-channels" class="ver-val">family-74-v2.0</strong>
+              </div>
+              <div class="ver-item">
+                <span class="ver-label">远程最新版本</span>
+                <strong id="ver-remote" class="ver-val">尚未检查</strong>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="check-updates" class="btn-glass btn-orange-outline" data-i18n="setCheckUpdatesBtn">检查更新</button>
+              <button type="button" id="apply-channel-update" class="btn-glass" hidden data-i18n="setApplyUpdateBtn">下载并合并频道库</button>
+              <button type="button" id="rollback-channels" class="btn-glass" data-i18n="setRollbackBtn">恢复上次可用频道库</button>
+            </div>
+            <p id="update-status" class="status-line" role="status"></p>
+          </div>
+
+          <div class="glass-panel settings-card">
+            <h4>静态托管与更新源地址（无需 VPN）</h4>
+            <label>更新源根地址（可选）
+              <input id="update-base-url" type="url" placeholder="留空使用当前站点，或填写 https://你的静态站点">
+            </label>
+            <div class="btn-row">
+              <button type="button" id="save-update-base" class="btn-glass" data-i18n="setSaveBaseBtn">保存更新源地址</button>
+              <button type="button" id="clear-sw-cache" class="btn-glass" data-i18n="setClearSwBtn">清理离线壳缓存</button>
+              <button type="button" id="loadTest" class="btn-glass" data-i18n="setCatalogUpdateBtn">恢复内置 74 频道</button>
+            </div>
+            <p class="hint">离线应用壳状态：<span id="sw-status-text">检测中…</span></p>
+          </div>
+
+          <div class="glass-panel settings-card">
+            <form id="manual">
+              <h4 data-i18n="setManualTitle">添加节目 / 更新同名节目</h4>
+              <label>节目名称<input id="name" required maxlength="120" placeholder="例如：本地测试频道"></label>
+              <div class="two-col">
+                <label>类型
+                  <select id="kind">
+                    <option value="live">电视直播</option>
+                    <option value="vod">影视点播</option>
+                  </select>
+                </label>
+                <label>分类<input id="category" placeholder="例如：卫视 / 地方 / 纪录片"></label>
+              </div>
+              <label>播放地址（第一行主线路，其余为备用线路）
+                <textarea id="urls" required placeholder="https://你的服务器/video.m3u8"></textarea>
+              </label>
+              <button type="submit" class="btn-glass btn-orange-outline" data-i18n="setManualSaveBtn">保存节目</button>
+            </form>
+          </div>
+
+          <details id="channel-manager-details" class="glass-panel settings-card">
+            <summary class="card-summary">浏览与管理全部频道 / 收藏 / 历史</summary>
+            <nav class="manager-tabs" aria-label="片库筛选">
+              <button type="button" class="pill-btn" data-tab="live" aria-pressed="true">电视直播</button>
+              <button type="button" class="pill-btn" data-tab="favorites" aria-pressed="false">收藏</button>
+              <button type="button" class="pill-btn" data-tab="history" aria-pressed="false">最近观看</button>
+              <button type="button" class="pill-btn" data-tab="vod" aria-pressed="false">本地点播</button>
+            </nav>
+            <div class="filters">
+              <input id="search" type="search" placeholder="搜索频道名称或编号" aria-label="搜索节目名称">
+              <select id="group" aria-label="节目分类"><option value="">所有分类</option></select>
+            </div>
+            <div id="group-pills" class="pill-bar"></div>
+            <div id="cards" class="tv-card-grid"></div>
+            <div class="pager-bar">
+              <button type="button" id="more" class="btn-glass-sm" hidden data-i18n="btnShowMore">显示更多</button>
+            </div>
+          </details>
+        </div>
+
+        <!-- Pane 4: Remote Diagnostics & Phone Pairing -->
+        <div class="settings-pane" data-pane="remote" hidden>
+          <details id="remote-settings" open class="settings-details">
+            <summary data-i18n="setRemoteSummary">遥控器诊断与配对</summary>
+            <div class="glass-panel settings-card">
+              <h4 data-i18n="setHidTitle">蓝牙键盘 / HID 实体遥控器按键诊断与学习</h4>
+              <p class="hint">配对标准蓝牙键盘或 HID 遥控器后，在此按键可观察键值并学习映射。小米蓝牙遥控器专有协议与语音键在 iOS 上尚未验证。</p>
+              <output id="key-event" class="key-monitor">请按实体遥控器上的按键</output>
+              <div class="inline-form">
+                <label>操作 <select id="key-action"></select></label>
+                <button type="button" id="learn" class="btn-glass btn-orange-outline" data-i18n="setLearnBtn">学习按键</button>
+                <button type="button" id="reset-map" class="btn-glass" data-i18n="setResetBtn">恢复默认</button>
+              </div>
+              <label>遥控器映射配置 JSON
+                <textarea id="key-config" aria-label="遥控器配置 JSON"></textarea>
+              </label>
+              <div class="btn-row">
+                <button type="button" id="export-map" class="btn-glass" data-i18n="setExportMapBtn">导出配置</button>
+                <button type="button" id="import-map" class="btn-glass" data-i18n="setImportMapBtn">导入配置</button>
+              </div>
+            </div>
+
+            <div class="glass-panel settings-card">
+              <h4>云端手机语音遥控器（无需 Mac）</h4>
+              <p class="hint">在手机浏览器打开下方地址并输入 6 位临时配对码，即可通过阿里云中转遥控本机并支持「按住说话」中文语音指令。</p>
+              <div class="cloud-pair-box">
+                <div class="cloud-pair-code-wrap">
+                  <span class="cloud-pair-label">6 位临时配对码</span>
+                  <strong id="cloud-pair-code" class="cloud-pair-code">------</strong>
+                </div>
+                <div class="cloud-pair-meta">
+                  <a id="cloud-pair-url" class="cloud-pair-url" href="/remote" target="_blank" rel="noopener">/remote</a>
+                  <p id="cloud-pair-status" class="status-line" role="status">正在连接云端遥控中心…</p>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="cloud-pair-refresh" class="btn-glass btn-orange-outline">刷新配对码</button>
+                <button type="button" id="cloud-pair-copy" class="btn-glass">复制手机遥控链接</button>
+                <button type="button" id="cloud-unpair-btn" class="btn-glass" hidden>解除所有已配对手机</button>
+              </div>
+            </div>
+
+            <div class="glass-panel settings-card">
+              <h4 data-i18n="setPhoneTitle">手机遥控器（本地 WebRTC 备用）</h4>
+              <div class="btn-row">
+                <a class="button btn-glass" href="remote.html">打开 WebRTC 手机遥控页面</a>
+                <a class="button btn-glass" href="wifi-remote.html">家庭 Wi-Fi 换台页面</a>
+              </div>
+              <div class="btn-row">
+                <button type="button" id="pair" class="btn-glass btn-orange-outline" data-i18n="setPairBtn">生成邀请</button>
+                <button type="button" id="accept" class="btn-glass" data-i18n="setAcceptBtn">接受手机回复</button>
+                <button type="button" id="disconnect" class="btn-glass" data-i18n="setDisconnectBtn">断开配对</button>
+              </div>
+              <p id="pair-status" class="status-line" role="status"></p>
+              <label>发给手机的邀请<textarea id="signal-out" readonly aria-label="发给手机的邀请"></textarea></label>
+              <label>粘贴手机回复<textarea id="signal-in" aria-label="粘贴手机回复"></textarea></label>
+            </div>
+          </details>
+        </div>
+
+        <!-- Pane 5: Import, Backup & Docs -->
+        <div class="settings-pane" data-pane="backup" hidden>
+          <div class="glass-panel settings-card">
+            <h3 data-i18n="setBackupImportTitle">导入 M3U / JSON 备份</h3>
+            <label>导入类型
+              <select id="importKind">
+                <option value="live">直播 M3U</option>
+                <option value="vod">点播 M3U</option>
+              </select>
+            </label>
+            <label>选择 M3U / JSON 备份文件
+              <input id="file" type="file" accept=".m3u,.m3u8,.json,text/plain,application/json">
+            </label>
+            <label>或粘贴 M3U 内容
+              <textarea id="playlist" placeholder="#EXTM3U"></textarea>
+            </label>
+            <div class="btn-row">
+              <button type="button" id="paste" class="btn-glass btn-orange-outline" data-i18n="setBackupPasteBtn">导入文字</button>
+            </div>
+            <label>M3U 网络地址（需允许跨域读取）
+              <input id="remote" type="url" placeholder="https://你的服务器/channels.m3u">
+            </label>
+            <div class="btn-row">
+              <button type="button" id="fetch" class="btn-glass" data-i18n="setBackupFetchBtn">读取列表</button>
+            </div>
+          </div>
+
+          <div class="glass-panel settings-card">
+            <h3 data-i18n="setBackupExportTitle">导出备份与工具文档</h3>
+            <div class="btn-row">
+              <button type="button" id="export" class="btn-glass btn-orange-outline" data-i18n="setBackupExportBtn">导出完整备份</button>
+              <button type="button" id="clearHistory" class="btn-glass" data-i18n="setBackupClearBtn">清空历史</button>
+              <a class="button btn-glass" href="channels/README.md" target="_blank" rel="noopener">频道来源记录</a>
+              <a class="button btn-glass" href="scanner/README.md" target="_blank" rel="noopener">IPTV Scanner 说明</a>
+            </div>
+          </div>
+        </div>
+
+        <p id="notice" class="notice-banner" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Preserved hidden legacy movie adapter nodes for full backward test compatibility -->
+  <section id="cinema" hidden aria-hidden="true">
+    <form id="movie-search"><input id="movie-query" maxlength="100" list="movie-terms"><datalist id="movie-terms"></datalist><button type="submit">搜索</button></form>
+    <div id="movie-type-pills"></div>
+    <select id="movie-type"><option>全部</option></select>
+    <div id="movie-term-chips" hidden></div>
+    <p id="movie-status" role="status"></p>
+    <div id="movie-results"></div>
+    <button type="button" id="movie-prev">上一页</button>
+    <button type="button" id="movie-next">下一页</button>
+    <div id="movie-detail" hidden><h3 id="movie-title"></h3><p id="movie-desc"></p><select id="episode"></select><div id="episode-grid"></div><button type="button" id="play-episode">播放所选集</button><button type="button" id="prev-episode">上一集</button><button type="button" id="next-episode">下一集</button></div>
+    <input type="checkbox" id="movie-enabled"><input id="movie-base"><input id="movie-source"><input id="movie-password"><input type="checkbox" id="movie-posters"><button id="movie-config"></button><button id="movie-test"></button><span id="movie-connection"></span>
+  </section>
+
+  <!-- =========================================================
+       IMMERSIVE LIVE TV & VOD STAGE (iOS 12 TOUCH-SAFE)
+       ========================================================= -->
+  <section id="theater-stage" class="theater" aria-label="电视播放">
+    <video id="video" playsinline webkit-playsinline x-webkit-airplay="allow" preload="none"></video>
+    <div id="tv-tap-layer" class="tv-tap-layer" role="button" tabindex="-1" aria-label="轻点屏幕打开频道列表"></div>
+
+    <button type="button" id="tv-fab-channels" class="tv-fab-channels" hidden aria-label="打开频道列表">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+      <span data-i18n="fabChannels">频道</span>
+    </button>
+
+    <button type="button" id="tv-fab-cast" class="tv-fab-cast" hidden aria-label="投屏到电视">
+      <span>投屏</span>
+    </button>
+
+    <div id="play-prompt" class="play-prompt" hidden>
+      <div class="glass-panel play-prompt-card">
+        <div class="prompt-channel-badge" id="prompt-badge">LIVE</div>
+        <h2 id="prompt-title" class="prompt-title">正在准备播放</h2>
+        <p id="prompt-sub" class="prompt-sub" data-i18n="promptHint">轻点播放开始观看，也可以直接打开频道列表或用 VLC 打开。</p>
+        <div class="prompt-actions">
+          <button type="button" id="prompt-play-btn" class="btn-glass btn-orange-outline btn-lg">
+            <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <span data-i18n="promptTapPlay">点击开始播放</span>
+          </button>
+          <button type="button" id="prompt-cast-btn" class="btn-glass btn-orange-outline btn-lg">投屏到电视</button>
+          <button type="button" id="prompt-menu-btn" class="btn-glass btn-lg" data-i18n="btnChannelMenu">频道列表</button>
+          <a id="prompt-vlc-btn" class="button btn-glass btn-lg" href="#" data-i18n="btnVlc">用 VLC 打开</a>
+          <button type="button" id="prompt-copy-btn" class="btn-glass btn-lg">复制地址</button>
+          <button type="button" id="prompt-back-btn" class="btn-glass btn-lg">返回</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tv-digits" class="tv-digits-hud" aria-live="polite" hidden>
+      <div class="digits-label" data-i18n="digitLabel">数字换台</div>
+      <div id="tv-digits-value" class="digits-value">01</div>
+      <div id="tv-digits-preview" class="digits-preview">CCTV-1</div>
+    </div>
+
+    <div id="tv-osd" class="tv-osd" role="status" aria-live="polite" hidden>
+      <div class="osd-left">
+        <div id="osd-number" class="osd-number">01</div>
+        <div class="osd-info">
+          <div class="osd-title-row">
+            <strong id="osd-name" class="osd-name">Home TV</strong>
+            <span id="osd-cat" class="osd-pill">直播</span>
+            <span id="osd-fav-badge" class="osd-pill osd-pill-fav" hidden>★ 已收藏</span>
+          </div>
+          <div class="osd-meta-row">
+            <span id="osd-source" class="osd-meta-item">线路 1 / 1</span>
+            <span id="osd-res" class="osd-res-pill" hidden>720p</span>
+            <span id="osd-status" class="osd-status-text"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tv-message" class="tv-toast" role="status" hidden></div>
+
+    <div id="tv-overlay" class="tv-overlay" hidden>
+      <div id="tv-backdrop" class="tv-backdrop" aria-hidden="true"></div>
+
+      <div class="overlay-top-bar">
+        <button type="button" id="tv-exit" class="btn-overlay">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span data-i18n="btnBackHome">返回桌面</span>
+        </button>
+        <div class="overlay-now-meta">
+          <h2 id="now" class="overlay-now-title">Home TV</h2>
+          <p id="status" class="overlay-status" role="status" aria-live="polite">正在准备频道…</p>
+        </div>
+        <span id="overlay-clock" class="overlay-clock" aria-hidden="true">--:--</span>
+      </div>
+
+      <div id="tv-menu" class="channel-drawer" hidden>
+        <div class="drawer-header">
+          <h3 data-i18n="menuTitle">频道列表</h3>
+          <button type="button" id="tv-menu-cast-btn" class="btn-overlay-sm">投屏</button>
+          <span class="drawer-hint" data-i18n="menuHint">↑↓ 选台 · ←→ 分类 · OK 确认</span>
+        </div>
+        <div class="drawer-body">
+          <div id="tv-cat-rail" class="drawer-cats" role="tablist" aria-label="频道分类"></div>
+          <select id="tv-filter" class="sr-select" aria-label="频道分类"></select>
+          <div class="drawer-list-wrap">
+            <div id="tv-list" class="drawer-list" role="listbox" aria-label="频道列表"></div>
+            <div class="drawer-pager">
+              <button type="button" id="tv-prev-page" class="btn-overlay-sm" hidden data-i18n="btnPrevPage">上一页</button>
+              <span id="tv-page-label" class="drawer-page-label">1 / 1</span>
+              <button type="button" id="tv-more" class="btn-overlay-sm" data-i18n="btnNextPage">下一页</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="player-dock actions" id="tv-dock">
+        <button type="button" id="tv-menu-btn" class="btn-overlay btn-dock-accent">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="20" y2="18"></line></svg>
+          <span data-i18n="btnChannelMenu">频道列表</span>
+        </button>
+        <button type="button" id="dock-last-ch" class="btn-overlay" hidden data-i18n="btnLastChannel">回看上一台</button>
+        <button type="button" id="retry" class="btn-overlay">播放 / 重试</button>
+        <button type="button" id="dock-pause" class="btn-overlay" data-i18n="btnPlayPause">播放 / 暂停</button>
+        <button type="button" id="next" class="btn-overlay" data-i18n="btnNextSource">切换线路</button>
+        <button type="button" id="dock-fav" class="btn-overlay" data-i18n="favAdd">收藏</button>
+        <button type="button" id="keep-source" class="btn-overlay" hidden data-i18n="btnKeepSource">记住此线路</button>
+        <button type="button" id="dock-cast-btn" class="btn-overlay btn-dock-accent">投屏</button>
+        <button type="button" id="full" class="btn-overlay" data-i18n="btnNativeFull">原生全屏</button>
+        <a id="vlc" class="button btn-overlay" href="#" data-i18n="btnVlc">用 VLC 打开</a>
+        <button type="button" id="dock-copy" class="btn-overlay">复制地址</button>
+        <a class="button btn-overlay" id="cctv-official" hidden href="https://tv.cctv.com/live/cctv2/" target="_blank" rel="noopener">央视官方直播</a>
+        <button type="button" id="stop" class="btn-overlay" data-i18n="btnStop">停止</button>
+        <button type="button" id="tv-mode" class="btn-overlay sr-only-btn">电视模式</button>
+      </div>
+    </div>
+
+    <!-- DEDICATED VOD PLAYER OVERLAY (Strictly separated from Live TV channel drawer) -->
+    <div id="vod-next-banner" class="vod-next-banner glass-panel" hidden role="status" aria-live="polite">
+      <span id="vod-next-text" class="vod-next-text">5 秒后自动播放下一集</span>
+      <div class="vod-next-actions">
+        <button type="button" id="vod-next-now" class="btn-glass-sm btn-orange-outline">立即播放</button>
+        <button type="button" id="vod-next-cancel" class="btn-glass-sm">取消</button>
+      </div>
+    </div>
+
+    <div id="vod-overlay" class="vod-overlay" hidden>
+      <div id="vod-backdrop" class="tv-backdrop" aria-hidden="true"></div>
+
+      <div class="vod-top-bar">
+        <button type="button" id="vod-back-detail" class="btn-overlay">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>返回详情</span>
+        </button>
+        <div class="vod-title-meta">
+          <h2 id="vod-title" class="overlay-now-title">在线影视</h2>
+          <div class="vod-sub-row">
+            <span id="vod-ep-label" class="vod-sub-item">第 1 集</span>
+            <span id="vod-src-badge" class="osd-pill">红牛资源</span>
+            <span id="vod-res-badge" class="osd-res-pill" hidden>1080p</span>
+          </div>
+        </div>
+        <button type="button" id="vod-top-cast-btn" class="btn-overlay btn-dock-accent" style="margin-right:10px;">投屏</button>
+        <span id="vod-clock" class="overlay-clock" aria-hidden="true">--:--</span>
+      </div>
+
+      <!-- Slide-In Episode Selection Drawer (Video keeps playing while browsing) -->
+      <div id="vod-ep-drawer" class="vod-drawer" hidden>
+        <div class="drawer-header">
+          <h3>选集列表</h3>
+          <button type="button" id="vod-ep-close" class="btn-overlay-sm">关闭</button>
+        </div>
+        <div id="vod-ep-pages" class="vod-ep-pages" hidden></div>
+        <div id="vod-ep-grid" class="vod-ep-grid"></div>
+      </div>
+
+      <!-- Slide-In Source Selection Drawer (Matches episode index across sources) -->
+      <div id="vod-src-drawer" class="vod-drawer vod-drawer-sm" hidden>
+        <div class="drawer-header">
+          <h3>切换播放源</h3>
+          <button type="button" id="vod-src-close" class="btn-overlay-sm">关闭</button>
+        </div>
+        <div id="vod-src-list" class="vod-src-list"></div>
+      </div>
+
+      <!-- Bottom VOD Playback Bar with Seekable Progress -->
+      <div class="vod-bottom-dock">
+        <div class="vod-seek-row">
+          <span id="vod-time-cur" class="vod-time">00:00</span>
+          <input id="vod-seek" class="vod-seek-bar" type="range" min="0" max="100" value="0" aria-label="播放进度">
+          <span id="vod-time-total" class="vod-time">--:--</span>
+        </div>
+        <div class="vod-controls-row">
+          <button type="button" id="vod-rw" class="btn-overlay">-15s</button>
+          <button type="button" id="vod-play-pause" class="btn-overlay btn-dock-accent">暂停</button>
+          <button type="button" id="vod-fw" class="btn-overlay">+15s</button>
+          <button type="button" id="vod-prev-ep" class="btn-overlay">上一集</button>
+          <button type="button" id="vod-next-ep" class="btn-overlay">下一集</button>
+          <button type="button" id="vod-ep-btn" class="btn-overlay btn-dock-accent">选集</button>
+          <button type="button" id="vod-src-btn" class="btn-overlay" hidden>换源</button>
+          <button type="button" id="vod-speed-btn" class="btn-overlay">1x</button>
+          <button type="button" id="vod-mute-btn" class="btn-overlay">静音</button>
+          <button type="button" id="vod-cast-btn" class="btn-overlay btn-dock-accent">投屏</button>
+          <button type="button" id="vod-full-btn" class="btn-overlay">全屏</button>
+          <a id="vod-vlc-btn" class="button btn-overlay" href="#">VLC</a>
+          <button type="button" id="vod-copy-btn" class="btn-overlay">复制地址</button>
+          <button type="button" id="vod-home-btn" class="btn-overlay">返回桌面</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="i18n.js?v=3.0.0"></script>
+  <script src="core.js?v=restore74"></script>
+  <script src="catalog.js?v=20261210b"></script>
+  <script src="resolver.js?v=1.2.1"></script>
+  <script src="deletions.js"></script>
+  <script src="app.js?v=4.4.0"></script>
+  <script src="updater.js?v=3.0.0"></script>
+  <script src="calendar.js?v=3.0.0"></script>
+  <script src="weather.js?v=4.3.0"></script>
+  <script src="libretv.js?v=3.4.0"></script>
+  <script src="tv.js?v=4.3.1"></script>
+  <script src="vod-player.js?v=4.5.0"></script>
+  <script src="cinema.js?v=4.4.0"></script>
+  <script src="ui.js?v=4.3.0"></script>
+  <script src="artwork.js?v=3.5.0"></script>
+  <script src="voice-nlu.js?v=4.3.0"></script>
+  <script src="cloud-remote.js?v=4.2.3"></script>
+  <script src="cast.js?v=4.5.0"></script>
+  <script src="keys.js?v=3.0.0"></script>
+  <script src="pair.js?v=pair3"></script>
+  <script src="movies.js?v=4.1.2"></script>
+  <script src="household.js"></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+# Home TV Same-Origin Cloud Deployment (Docker Compose Template — Zero Secrets)
+# Deploy to /opt/home-tv/compose.yaml alongside a chmod 600 /opt/home-tv/.env file:
+#   LIBRETV_PASSWORD=<your LibreTV password>
+#   SESSION_SECRET=<random 64-char hex>
+#
+# Reuses the existing LibreTV Node.js image locally (zero extra disk, zero Docker Hub pull)
+# and connects to the existing libretv_default Docker network so LibreTV credentials stay internal.
+# Does NOT touch Shiny (:3838), Nginx, or /opt/libretv.
+
+services:
+  home-tv:
+    image: ghcr.io/librespark/libretv:2.24.3@sha256:804646481e1447ac77077b1eb1eb8c886a92f3bc888d17eede762020f5fbfeee
+    container_name: home-tv
+    restart: unless-stopped
+    entrypoint: ["node", "/app/home-tv-bridge.js"]
+    working_dir: /app
+    ports:
+      - "8081:8081"
+    env_file:
+      - .env
+    environment:
+      PORT: "8081"
+      BIND_HOST: "0.0.0.0"
+      LIBRETV_BASE_URL: "http://libretv:8080"
+      NODE_OPTIONS: "--max-old-space-size=192"
+    volumes:
+      - ./app:/app:ro
+    networks:
+      - libretv_net
+    read_only: true
+    cpus: 0.5
+    mem_limit: 256m
+    memswap_limit: 256m
+    pids_limit: 64
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch(\"http://127.0.0.1:8081/api/vod/status\").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  libretv_net:
+    external: true
+    name: libretv_default

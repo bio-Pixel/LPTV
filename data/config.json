@@ -1,0 +1,15 @@
+{
+  "appVersion": "3.0.0",
+  "defaultUpdateBase": "./",
+  "libretv": {
+    "defaultBaseUrl": "http://8.145.55.35:8080",
+    "defaultSourceName": "红牛资源",
+    "allowProxyByDefault": false
+  },
+  "mirrors": [
+    {
+      "name": "当前站点（同源，推荐）",
+      "base": "./"
+    }
+  ]
+}

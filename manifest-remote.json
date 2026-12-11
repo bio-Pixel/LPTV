@@ -1,0 +1,21 @@
+{
+  "name": "LPTV 遥控",
+  "short_name": "LPTV 遥控",
+  "start_url": "/remote",
+  "scope": "/remote",
+  "display": "standalone",
+  "background_color": "#090b10",
+  "theme_color": "#090b10",
+  "icons": [
+    {
+      "src": "/assets/icons/lptv-remote-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icons/lptv-remote-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+#EXTM3U
+#EXTINF:-1 group-title="国际 · 新闻",CGTN 英语
+https://english-livebkali.cgtn.com/live/encgtn_1.m3u8
+#EXTINF:-1 group-title="国际 · 新闻",CGTN 英语
+https://english-livebktx.cgtn.com/live/encgtn_1.m3u8
+#EXTINF:-1 group-title="国际 · 纪录片",CGTN 纪录
+https://english-livebkali.cgtn.com/live/doccgtn_1.m3u8
+#EXTINF:-1 group-title="国际 · 纪录片",CGTN 纪录
+https://english-livebktx.cgtn.com/live/doccgtn_1.m3u8
+#EXTINF:-1 group-title="中文 · 地方台",吉林新闻综合
+https://stream2.jlntv.cn/jilin1/sd/live.m3u8
+#EXTINF:-1 group-title="中文 · 地方台",辽源新闻综合
+https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8
+#EXTINF:-1 group-title="已检测 · 网站候选",吉林卫视
+https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/1.m3u8
+#EXTINF:-1 group-title="已检测 · 网站候选",吉林卫视
+https://live.yormb.cn/?id=jlws&format=m3u8
+#EXTINF:-1 group-title="临时 · CCTV",CCTV-1
+http://live-play-hls.cctvnews.cctv.com/CCTVChannel/channel_cctv1_mbd.m3u8?auth_key=1796869800-1-d0cf62177f590266d33d18434827d85dd79eff7c7754a6ca8013143f4ecbd3f7-606f4eba89c1669897b06eee7604b700&yid=d0cf62177f590266d33d18434827d85dd79eff7c7754a6ca8013143f4ecbd3f7
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",北京卫视
+https://live.yormb.cn/?id=bjws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",天津卫视
+https://live.yormb.cn/?id=tjws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",河北卫视
+https://live.yormb.cn/?id=hbws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",山西卫视
+https://live.yormb.cn/?id=sxws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",辽宁卫视
+https://live.yormb.cn/?id=lnws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",内蒙古卫视
+https://live.yormb.cn/?id=nmgws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",黑龙江卫视
+https://live.yormb.cn/?id=hljws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",东方卫视
+https://live.yormb.cn/?id=dfws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",江苏卫视
+https://live.yormb.cn/?id=jsws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",浙江卫视
+https://live.yormb.cn/?id=zjws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",安徽卫视
+https://live.yormb.cn/?id=ahws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",东南卫视
+https://live.yormb.cn/?id=dnws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",江西卫视
+https://live.yormb.cn/?id=jxws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",山东卫视
+https://live.yormb.cn/?id=sdws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",河南卫视
+https://live.yormb.cn/?id=henanws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",湖北卫视
+https://live.yormb.cn/?id=hubeiws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",广东卫视
+https://live.yormb.cn/?id=gdws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",广西卫视
+https://live.yormb.cn/?id=gxws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",海南卫视
+https://live.yormb.cn/?id=hainanws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",四川卫视
+https://live.yormb.cn/?id=scws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",贵州卫视
+https://live.yormb.cn/?id=gzws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",云南卫视
+https://live.yormb.cn/?id=ynws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",西藏卫视
+https://live.yormb.cn/?id=xzws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",陕西卫视
+https://live.yormb.cn/?id=shanxiws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",甘肃卫视
+https://live.yormb.cn/?id=gsws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",青海卫视
+https://live.yormb.cn/?id=qhws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",宁夏卫视
+https://live.yormb.cn/?id=nxws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",新疆卫视
+https://live.yormb.cn/?id=xjws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",兵团卫视
+https://live.yormb.cn/?id=btws&format=m3u8
+#EXTINF:-1 group-title="TXT 导入 · 卫视待试播",海峡卫视
+https://live.yormb.cn/?id=hxws&format=m3u8

@@ -1,0 +1,14 @@
+{
+  "api": "https://live.yormb.cn/?id=bjws&format=m3u8",
+  "response": "HTTP 200, text/plain; single media URL rather than playlist or redirect",
+  "api_cors": "*",
+  "sample_valid": true,
+  "codecs": {
+    "video": "h264",
+    "audio": "aac",
+    "width": 720,
+    "height": 576
+  },
+  "sampled_segments": 2,
+  "limitations": "Signed resolved URL not persisted; no iPad Safari or China Telecom/VPN-off confirmation."
+}

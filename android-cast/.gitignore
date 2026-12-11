@@ -1,0 +1,4 @@
+.private/
+build/stage.*/
+*.jks
+pass

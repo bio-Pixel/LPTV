@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0%" stop-color="#1b141a"/>
+      <stop offset="50%" stop-color="#11141c"/>
+      <stop offset="100%" stop-color="#090b10"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.26"/>
+      <stop offset="58%" stop-color="#ef4444" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#090b10" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#glow)"/>
+  <g stroke="#ffffff" stroke-opacity="0.07" stroke-width="1">
+    <line x1="60" y1="220" x2="540" y2="220"/>
+    <line x1="60" y1="290" x2="540" y2="290"/>
+    <line x1="60" y1="360" x2="540" y2="360"/>
+    <line x1="60" y1="430" x2="540" y2="430"/>
+  </g>
+  <circle cx="300" cy="300" r="126" fill="none" stroke="#ff8a2b" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="300" cy="300" r="90" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/>
+  <circle cx="242" cy="240" r="6" fill="#ff8a2b"/>
+  <text x="300" y="315" text-anchor="middle" fill="#f5f7fa" font-family="-apple-system,PingFang SC,sans-serif" font-size="40" font-weight="500" letter-spacing="6">新闻</text>
+  <text x="300" y="366" text-anchor="middle" fill="#cbd5e1" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="14" letter-spacing="5">LIVE NEWSROOM</text>
+</svg>

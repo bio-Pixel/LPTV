@@ -1,0 +1,329 @@
+{
+  "items": [
+    {
+      "name": "CGTN 英语",
+      "kind": "live",
+      "group": "国际 · 新闻",
+      "urls": [
+        "https://english-livebkali.cgtn.com/live/encgtn_1.m3u8",
+        "https://english-livebktx.cgtn.com/live/encgtn_1.m3u8"
+      ]
+    },
+    {
+      "name": "CGTN 纪录",
+      "kind": "live",
+      "group": "国际 · 纪录片",
+      "urls": [
+        "https://english-livebkali.cgtn.com/live/doccgtn_1.m3u8",
+        "https://english-livebktx.cgtn.com/live/doccgtn_1.m3u8"
+      ]
+    },
+    {
+      "name": "吉林新闻综合",
+      "kind": "live",
+      "group": "中文 · 地方台",
+      "urls": [
+        "https://stream2.jlntv.cn/jilin1/sd/live.m3u8"
+      ]
+    },
+    {
+      "name": "辽源新闻综合",
+      "kind": "live",
+      "group": "中文 · 地方台",
+      "urls": [
+        "https://stream2.jlntv.cn/liaoyuan1/sd/live.m3u8"
+      ]
+    },
+    {
+      "name": "吉林卫视",
+      "kind": "live",
+      "group": "已检测 · 网站候选",
+      "urls": [
+        "https://lsfb.avap.jilintv.cn/zqvk7vpj/channel/0533b55e42354f4f802bdec78e26b571/1.m3u8",
+        "https://live.yormb.cn/?id=jlws&format=m3u8"
+      ],
+      "note": "线路 1 曾通过分片检测；TXT 中的第三方接口作为备用，尚未试播。"
+    },
+    {
+      "name": "CCTV-1",
+      "kind": "live",
+      "group": "临时 · CCTV",
+      "urls": [
+        "http://live-play-hls.cctvnews.cctv.com/CCTVChannel/channel_cctv1_mbd.m3u8?auth_key=1796869800-1-d0cf62177f590266d33d18434827d85dd79eff7c7754a6ca8013143f4ecbd3f7-606f4eba89c1669897b06eee7604b700&yid=d0cf62177f590266d33d18434827d85dd79eff7c7754a6ca8013143f4ecbd3f7"
+      ],
+      "note": "临时签名地址，可能过期；HTTP 线路在 HTTPS 网页中可能受限。"
+    },
+    {
+      "name": "北京卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=bjws&format=m3u8"
+      ],
+      "note": "接口已适配，解析后分片检测通过；请在 iPad 重新试播。"
+    },
+    {
+      "name": "天津卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=tjws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "河北卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=hbws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "山西卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=sxws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "辽宁卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=lnws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "内蒙古卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=nmgws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "黑龙江卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=hljws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "东方卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=dfws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "江苏卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=jsws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "浙江卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=zjws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "安徽卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=ahws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "东南卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=dnws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "江西卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=jxws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "山东卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=sdws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "河南卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=henanws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "湖北卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=hubeiws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "广东卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=gdws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "广西卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=gxws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "海南卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=hainanws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "四川卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=scws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "贵州卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=gzws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "云南卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=ynws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "西藏卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=xzws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "陕西卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=shanxiws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "甘肃卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=gsws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "青海卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=qhws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "宁夏卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=nxws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "新疆卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=xjws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "兵团卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=btws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    },
+    {
+      "name": "海峡卫视",
+      "kind": "live",
+      "group": "TXT 导入 · 卫视待试播",
+      "urls": [
+        "https://live.yormb.cn/?id=hxws&format=m3u8"
+      ],
+      "note": "用户提供的第三方接口，尚未检测播放；非已核实的官方直链。"
+    }
+  ],
+  "favorites": [],
+  "history": []
+}

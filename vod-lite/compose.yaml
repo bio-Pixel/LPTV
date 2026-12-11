@@ -1,0 +1,22 @@
+services:
+  home-tv-vod-lite:
+    build: .
+    container_name: home-tv-vod-lite
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      # Independent port (does not touch LibreTV 8080 or Shiny 3838)
+      # Change to 127.0.0.1:8089:8089 if placing behind a dedicated HTTPS reverse proxy
+      - "${BIND_ADDR:-0.0.0.0}:${HOST_PORT:-8089}:8089"
+    cpus: "0.25"
+    mem_limit: 128m
+    memswap_limit: 128m
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

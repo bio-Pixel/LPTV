@@ -1,0 +1,29 @@
+# macOS & Editor artifacts
+.DS_Store
+._*
+*.swp
+
+# Local dev / test dependencies
+.dev/
+node_modules/
+scanner/__pycache__/
+*.pyc
+
+# Private backups, local configs & credentials — NEVER commit to Git
+*backup*.json
+home-tv-backup*.json
+local-channels*.json
+local-channels*.m3u
+local-config*.json
+libretv-local*.json
+.env
+.env.*
+!.env.example
+.private/
+*.jks
+*.p12
+*.keystore
+
+# Keep 6MB uncompressed camera original with EXIF out of Git
+assets/backgrounds/*-original.jpg
+screenshots/

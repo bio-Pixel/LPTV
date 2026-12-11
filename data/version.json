@@ -1,0 +1,10 @@
+{
+  "appVersion": "3.0.0",
+  "channelVersion": "family-72-v2.1",
+  "legacyVersion": "family-74-restored-20261210b",
+  "updatedAt": "2026-12-10",
+  "channelCount": 72,
+  "channelsUrl": "data/channels.json",
+  "m3uUrl": "data/channels.m3u",
+  "notes": "Home TV 3.0: Liquid Glass 四栏桌面、九寨沟壁纸、双时区时钟与农历、哈尔滨与圣地亚哥天气、LibreTV 集成及返回桌面静音释放。"
+}

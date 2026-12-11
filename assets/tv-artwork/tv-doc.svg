@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#132024"/>
+      <stop offset="52%" stop-color="#0f171b"/>
+      <stop offset="100%" stop-color="#080b0e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="28%" r="52%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#080b0e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#glow)"/>
+  <path d="M0 520 L145 340 L255 445 L385 280 L510 420 L600 355 L600 900 L0 900 Z" fill="#0d1519" fill-opacity="0.72"/>
+  <path d="M0 540 L145 356 L255 458 L385 296 L510 434 L600 370" fill="none" stroke="#94d2e8" stroke-opacity="0.28" stroke-width="2"/>
+  <circle cx="385" cy="215" r="24" fill="#ffb87a" fill-opacity="0.25" stroke="#ff9c4a" stroke-opacity="0.5"/>
+  <text x="300" y="395" text-anchor="middle" fill="#f5f7fa" font-family="-apple-system,PingFang SC,sans-serif" font-size="38" font-weight="500" letter-spacing="6">纪录</text>
+  <text x="300" y="436" text-anchor="middle" fill="#b7d2dd" font-family="-apple-system,Helvetica Neue,sans-serif" font-size="13" letter-spacing="5">DOCUMENTARY</text>
+</svg>

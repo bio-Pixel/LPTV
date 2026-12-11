@@ -1,0 +1,506 @@
+/* Home TV VOD Lite — Lightweight Liquid Glass CSS (iOS 12.5.8 Safari Compatible)
+ * - Zero flexbox gap (explicit margins only)
+ * - Zero backdrop-filter GPU blur overhead, zero inset/aspect-ratio/clamp
+ * - Black/graphite/silver palette with restrained orange (#FF8A2B) focus outline
+ */
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #0b0d11;
+  color: #f5f7fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+  font-size: 17px;
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button, .button, input {
+  font: inherit;
+  color: #f5f7fa;
+  border-radius: 12px;
+  outline: none;
+}
+
+button, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 9px 18px;
+  background: #1a1f29;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+button:hover, .button:hover {
+  background: #252c3a;
+}
+
+button:focus, .button:focus, a:focus, input:focus {
+  outline: 2.5px solid #ff8a2b;
+  outline-offset: 2px;
+  border-color: #ff8a2b;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-glass-sm {
+  min-height: 40px;
+  padding: 7px 14px;
+  font-size: 15px;
+}
+
+.btn-orange {
+  background: rgba(255, 138, 43, 0.16);
+  border-color: rgba(255, 138, 43, 0.78);
+  color: #fff3e6;
+}
+
+.btn-orange:hover, .btn-orange:focus {
+  background: rgba(255, 138, 43, 0.26);
+  border-color: #ff8a2b;
+  color: #ffffff;
+}
+
+input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  background: #0f1218;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f5f7fa;
+}
+
+input::placeholder {
+  color: #8c96a8;
+  opacity: 1;
+}
+
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
+}
+
+.muted {
+  color: #9ba5b6;
+  font-size: 14px;
+}
+
+.warn-line {
+  color: #ffb87a;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.error-line {
+  color: #ff7b72;
+  font-size: 15px;
+  margin-top: 10px;
+  min-height: 22px;
+}
+
+.status-line {
+  color: #cfd7e3;
+  font-size: 15px;
+  min-height: 24px;
+  margin: 12px 2px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: #11151d;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+.brand-wrap {
+  margin-left: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 21px;
+  font-weight: 500;
+}
+
+.brand-sub {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: #9ba5b6;
+}
+
+.status-pill {
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #171c26;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #dce2ec;
+  margin-right: 10px;
+}
+
+/* Main Shell */
+.shell {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 24px 44px;
+}
+
+.panel {
+  background: #141821;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-top-color: rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  padding: 20px 22px;
+}
+
+/* Auth View */
+.auth-card {
+  max-width: 520px;
+  margin: 48px auto;
+  padding: 28px 30px;
+}
+
+.auth-card h1 {
+  font-size: 26px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.auth-form {
+  display: flex;
+  align-items: center;
+  margin-top: 18px;
+}
+
+.auth-form input {
+  flex: 1;
+  margin-right: 10px;
+}
+
+/* Search & Results */
+.search-row {
+  display: flex;
+  align-items: center;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  margin-right: 10px;
+}
+
+.search-row button {
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+.osk-box {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 12px -3px 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.osk-key {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 4px 10px;
+  margin: 3px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+
+.osk-wide {
+  min-width: 72px;
+}
+
+.search-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.chips-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chip {
+  min-height: 34px;
+  padding: 4px 12px;
+  margin: 0 8px 6px 0;
+  border-radius: 999px;
+  font-size: 13px;
+  background: #1c222f;
+}
+
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  color: #c5cdd9;
+  cursor: pointer;
+}
+
+.results-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -8px;
+}
+
+.vod-card {
+  width: calc(25% - 16px);
+  margin: 0 8px 16px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #141821;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  min-height: 144px;
+}
+
+.vod-poster {
+  width: 100%;
+  height: 168px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  background: #0b0d11;
+}
+
+.vod-badges {
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.tag {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #1f2533;
+  color: #c5cdd9;
+  margin: 0 6px 4px 0;
+}
+
+.tag-ok {
+  background: rgba(52, 211, 153, 0.16);
+  color: #86efac;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+
+.vod-title {
+  font-size: 17px;
+  font-weight: 500;
+  color: #f5f7fa;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.vod-meta {
+  font-size: 13px;
+  color: #9ba5b6;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+.pager > * {
+  margin: 0 8px;
+}
+
+/* Detail View */
+.detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.detail-body {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.detail-cover-wrap {
+  flex: 0 0 150px;
+  margin-right: 20px;
+}
+
+.detail-cover {
+  width: 150px;
+  height: 214px;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+
+.detail-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-title {
+  font-size: 26px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.detail-desc {
+  margin-top: 10px;
+  color: #cfd7e3;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.detail-section {
+  margin-top: 16px;
+}
+
+.section-label {
+  font-size: 14px;
+  color: #9ba5b6;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.sources-bar {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.source-btn {
+  min-height: 42px;
+  padding: 7px 14px;
+  margin: 0 8px 8px 0;
+  font-size: 14px;
+}
+
+.source-btn.is-active {
+  border-color: #ff8a2b;
+  background: rgba(255, 138, 43, 0.16);
+}
+
+.episodes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -4px;
+  max-height: 260px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ep-btn {
+  min-width: 90px;
+  min-height: 44px;
+  margin: 4px;
+  padding: 7px 14px;
+  font-size: 15px;
+}
+
+/* Player View */
+.player-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.player-meta {
+  margin-left: 16px;
+  min-width: 0;
+}
+
+.player-meta strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.video-wrap {
+  width: 100%;
+  background: #000000;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+video {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 62vh;
+  min-height: 260px;
+  background: #000000;
+}
+
+.player-actions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.player-actions > * {
+  margin: 0 8px 8px 0;
+}
+
+@media (max-width: 1120px) {
+  .vod-card {
+    width: calc(33.333% - 16px);
+  }
+}
+
+@media (max-width: 720px) {
+  .vod-card {
+    width: calc(50% - 16px);
+  }
+  .detail-body {
+    flex-direction: column;
+  }
+  .detail-cover-wrap {
+    margin: 0 0 14px;
+  }
+}
