@@ -2,7 +2,7 @@
 
 ## 1. Verified LibreTV v2.24.3 Upstream Contract
 
-Audited directly against LibreTV v2.24.3 source (`/tmp/libretv-2.24.3`, commit `f1e98e9d0977bd135ac125c7cabe86ebdca89935`) and tested live against `http://8.145.55.35:8080`:
+Audited directly against LibreTV v2.24.3 source and tested against a self-hosted LibreTV instance (`http://<your-libretv-host>:8080`):
 
 | Upstream Endpoint | Method | Auth | Verified Live Behavior |
 |---|---|---|---|
@@ -45,8 +45,8 @@ Home TV ES5 Frontend (iPad mini 2 / iOS 12.5.8)
 
 ### Local / LAN Launch
 ```sh
-cd /Users/panxu/Documents/Antigravity/home-tv-ui
-LIBRETV_BASE_URL=http://8.145.55.35:8080 PORT=8091 node home-tv-bridge.js
+cd LPTV
+LIBRETV_BASE_URL=http://<your-libretv-host>:8080 PORT=8091 node home-tv-bridge.js
 ```
 Store `LIBRETV_PASSWORD` only in a `chmod 600` gitignored `.env` (or server environment variable) — never in frontend JS, HTML, README, or GitHub. For LAN iPad testing, add `BIND_HOST=0.0.0.0`.
 
