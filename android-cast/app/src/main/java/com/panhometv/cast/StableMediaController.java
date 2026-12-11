@@ -1,5 +1,6 @@
 package com.panhometv.cast;
 
+import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Handler;
@@ -11,14 +12,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Single-instance native MediaPlayer controller tuned for Changhong CHiQ 55Q2F
- * (Android 4.4.2 / API 19, ~200 MB free RAM, 2.4GHz Wi-Fi).
+ * Single-instance native MediaPlayer controller (Universal Cast Lite v0.4).
+ * Tuned for Changhong CHiQ 55Q2F & HiSilicon Hi3798MV100 (Android 4.4.2 / API 19).
+ *
+ * Key stability guarantees:
+ * - Strict 12-state machine: IDLE, RESOLVING_SOURCE, PREPARING, SEEKING, PLAYING, PAUSED,
+ *   BUFFERING, SWITCHING_SOURCE, RECOVERING, STOPPING, FAILED, ENDED
+ * - Safe OnPrepared -> SEEKING -> OnSeekComplete -> PLAYING ordering (prevents API 19 HLS stall)
+ * - Full raw native error preservation (what, extra, stage, timestamp) across STOPPED/IDLE
+ * - Bounded resource & seek auditing counters for all-day (8h+) stability
  */
 public final class StableMediaController implements SurfaceHolder.Callback {
 
     public interface Listener {
         void onStateChanged(String state, String toastMessage);
-        void onTelemetryChanged();
+        void onTelemetryChanged(boolean immediate);
         void onPlaybackStoppedToStandby();
     }
 
@@ -28,15 +36,15 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         public EpisodeItem(String name, String url) { this.name = name; this.url = url; }
     }
 
-    private static final long LOAD_TIMEOUT_MS = 50000L;
-    private static final long BUFFER_TOLERANCE_MS = 28000L;
-    private static final int MAX_SAME_SOURCE_RETRIES = 3;
     private static final long[] RETRY_DELAYS_MS = new long[] { 3000L, 6000L, 12000L };
 
+    private final Context ctx;
     private final SurfaceView surfaceView;
     private final Listener listener;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final long appStartMs = System.currentTimeMillis();
 
+    private DeviceProfile profile;
     private MediaPlayer player;
     private boolean surfaceReady = false;
     private int sessionId = 0;
@@ -52,19 +60,36 @@ public final class StableMediaController implements SurfaceHolder.Callback {
     private int startPositionMs = 0;
     private int lastValidPositionMs = 0;
     private boolean preservePausedOnPrepare = false;
+    private boolean pendingStartAfterSeek = false;
     private String posterUrl = "";
     private String vodId = "";
     private final List<String> urls = new ArrayList<String>();
     private final List<EpisodeItem> episodes = new ArrayList<EpisodeItem>();
 
+    // Bounded runtime health & resource audit counters
+    private int playerCreatedCount = 0;
+    private int playerReleasedCount = 0;
+    private int activePlayerCount = 0;
     private int sameSourceRetries = 0;
+    private int totalRecoveryCount = 0;
     private int bufferingCount = 0;
+    private long bufferingStartedAt = 0;
+    private long totalBufferingMs = 0;
+    private int seekCount = 0;
+    private String lastSeekLog = "无";
     private long sessionStartMs = 0;
     private long firstFrameMs = 0;
+    private long lastTelemetryPushMs = 0;
     private int videoWidth = 0;
     private int videoHeight = 0;
-    private int lastErrorCode = 0;
+
+    // Raw native error preservation (NEVER erased on STOPPED/IDLE)
+    private int lastErrorWhat = 0;
+    private int lastErrorExtra = 0;
+    private String lastErrorStage = "";
     private String lastErrorMessage = "";
+    private long lastErrorTimeMs = 0;
+
     private boolean buffering = false;
     private boolean wasRecovering = false;
     private int lastProgressPos = -1;
@@ -74,15 +99,28 @@ public final class StableMediaController implements SurfaceHolder.Callback {
     private Runnable loadTimeoutTask;
     private Runnable bufferTimeoutTask;
     private Runnable bufferShowDebounceTask;
+    private Runnable seekFallbackTask;
     private Runnable retryTask;
     private Runnable watchdogTask;
 
-    public StableMediaController(SurfaceView sv, Listener l) {
+    @SuppressWarnings("deprecation")
+    public StableMediaController(Context ctx, SurfaceView sv, Listener l) {
+        this.ctx = ctx.getApplicationContext();
         this.surfaceView = sv;
         this.listener = l;
-        sv.getHolder().addCallback(this);
+        this.profile = DeviceProfile.resolve(this.ctx);
+        SurfaceHolder holder = sv.getHolder();
+        if (this.profile.pushBuffersSurface) {
+            try { holder.setType(SurfaceHolder.SURFACE_TYPE_PUSH_BUFFERS); } catch (Exception ignore) {}
+        }
+        holder.addCallback(this);
     }
 
+    public void reloadProfile() {
+        this.profile = DeviceProfile.resolve(this.ctx);
+    }
+
+    public DeviceProfile getProfile() { return profile; }
     public String getState() { return state; }
     public String getMediaType() { return mediaType; }
     public String getTitle() { return title; }
@@ -93,20 +131,41 @@ public final class StableMediaController implements SurfaceHolder.Callback {
     public int getSourceIndex() { return sourceIndex; }
     public int getVideoWidth() { return videoWidth; }
     public int getVideoHeight() { return videoHeight; }
-    public int getLastErrorCode() { return lastErrorCode; }
+    public int getLastErrorCode() { return lastErrorWhat; }
+    public int getLastErrorWhat() { return lastErrorWhat; }
+    public int getLastErrorExtra() { return lastErrorExtra; }
+    public String getLastErrorStage() { return lastErrorStage; }
     public String getLastErrorMessage() { return lastErrorMessage; }
     public boolean isBuffering() { return buffering; }
     public int getRecoveryAttempts() { return sameSourceRetries; }
+    public int getTotalRecoveryCount() { return totalRecoveryCount; }
     public int getBufferingCount() { return bufferingCount; }
+    public long getTotalBufferingMs() { return totalBufferingMs; }
+    public int getSeekCount() { return seekCount; }
+    public String getLastSeekLog() { return lastSeekLog; }
+    public int getPlayerCreatedCount() { return playerCreatedCount; }
+    public int getPlayerReleasedCount() { return playerReleasedCount; }
+    public int getActivePlayerCount() { return activePlayerCount; }
     public long getFirstFrameMs() { return firstFrameMs; }
+    public long getUptimeSec() { return (System.currentTimeMillis() - appStartMs) / 1000L; }
+    public boolean isSurfaceReady() { return surfaceReady; }
     public int getSessionId() { return sessionId; }
     public String getPosterUrl() { return posterUrl; }
     public String getVodId() { return vodId; }
     public boolean isVod() { return "vod".equals(mediaType); }
 
+    public String assessHealth() {
+        long freeRam = DiagnosticsHelper.getFreeRamMb(ctx);
+        if ("FAILED".equals(state)) return "片源响应异常";
+        if ("RECOVERING".equals(state) || "SWITCHING_SOURCE".equals(state)) return "播放器恢复中";
+        if (freeRam > 0 && freeRam < 90) return "内存压力较高";
+        if ("BUFFERING".equals(state) || bufferingCount >= 4) return "网络波动";
+        return "正常";
+    }
+
     public int getPositionMs() {
         try {
-            if (player != null && ("PLAYING".equals(state) || "PAUSED".equals(state) || "BUFFERING".equals(state))) {
+            if (player != null && ("PLAYING".equals(state) || "PAUSED".equals(state) || "BUFFERING".equals(state) || "SEEKING".equals(state))) {
                 int p = Math.max(0, player.getCurrentPosition());
                 if (p > 0) lastValidPositionMs = p;
                 return p;
@@ -117,7 +176,7 @@ public final class StableMediaController implements SurfaceHolder.Callback {
 
     public int getDurationMs() {
         try {
-            if (player != null && ("PLAYING".equals(state) || "PAUSED".equals(state) || "BUFFERING".equals(state))) {
+            if (player != null && ("PLAYING".equals(state) || "PAUSED".equals(state) || "BUFFERING".equals(state) || "SEEKING".equals(state))) {
                 int d = player.getDuration();
                 return d > 0 ? d : 0;
             }
@@ -161,15 +220,35 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         if (epList != null) { this.episodes.addAll(epList); }
         this.sameSourceRetries = 0;
         this.bufferingCount = 0;
+        this.totalBufferingMs = 0;
         this.wasRecovering = false;
-        this.lastErrorCode = 0;
-        this.lastErrorMessage = "";
 
         if (this.urls.isEmpty()) {
+            recordError(-2, 0, "PLAY_INIT", "没有有效的媒体播放地址");
             setState("FAILED", "没有有效的媒体播放地址");
             return;
         }
         startCurrentSource(false);
+    }
+
+    /**
+     * Manual Repair Current Playback (修复当前播放):
+     * Reinitializes ONLY the current media session at the exact last valid position & playing/paused state,
+     * preserving pairing, Cast session, episode and source.
+     */
+    public boolean repairCurrentPlayback() {
+        if (urls.isEmpty()) return false;
+        int curPos = getPositionMs();
+        boolean wasPaused = "PAUSED".equals(state);
+        if (isVod() && curPos > 2000) {
+            startPositionMs = curPos;
+        }
+        preservePausedOnPrepare = wasPaused && isVod();
+        sameSourceRetries = 0;
+        wasRecovering = true;
+        setState("RECOVERING", isVod() ? "正在修复当前视频播放…" : "正在修复当前直播连接…");
+        startCurrentSource(true);
+        return true;
     }
 
     public void pause() {
@@ -197,24 +276,26 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         else if ("PLAYING".equals(state)) pause();
     }
 
-    public void seekToMs(int targetMs) {
+    public void seekToMs(int targetMs, String triggerReason) {
         if (!isSeekable() || player == null) return;
+        int prevMs = getPositionMs();
         int dur = getDurationMs();
         int clamped = Math.max(0, Math.min(dur > 2000 ? dur - 2000 : targetMs, targetMs));
         try {
+            seekCount++;
+            lastSeekLog = triggerReason + " " + (prevMs / 1000) + "s->" + (clamped / 1000) + "s";
             lastValidPositionMs = clamped;
-            if (listener != null) listener.onStateChanged(state, "正在调整播放进度…");
+            setState("SEEKING", "正在调整播放进度…");
             player.seekTo(clamped);
-            if (listener != null) listener.onTelemetryChanged();
-        } catch (Exception ignore) {}
+            armSeekFallback(sessionId);
+        } catch (Exception e) {
+            recordError(-3, 0, "SEEK", e.getMessage());
+        }
     }
 
-    public void seekDeltaMs(int deltaMs) {
-        if (!isSeekable()) return;
-        seekToMs(getPositionMs() + deltaMs);
-    }
-
-    public void seekToSec(int targetSec) { seekToMs(targetSec * 1000); }
+    public void seekToMs(int targetMs) { seekToMs(targetMs, "user-seek"); }
+    public void seekDeltaMs(int deltaMs) { if (isSeekable()) seekToMs(getPositionMs() + deltaMs, "user-delta"); }
+    public void seekToSec(int targetSec) { seekToMs(targetSec * 1000, "user-seek"); }
     public void seekDeltaSec(int deltaSec) { seekDeltaMs(deltaSec * 1000); }
 
     public void switchSourceNext() {
@@ -222,6 +303,7 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         if (isVod()) {
             int curMs = getPositionMs();
             if (curMs > 2000) startPositionMs = curMs;
+            preservePausedOnPrepare = "PAUSED".equals(state);
         }
         sourceIndex = (sourceIndex + 1) % urls.size();
         sourceName = "线路 " + (sourceIndex + 1);
@@ -248,6 +330,7 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         episodeTitle = ep.name;
         startPositionMs = 0;
         lastValidPositionMs = 0;
+        preservePausedOnPrepare = false;
         urls.clear();
         urls.add(ep.url);
         sourceIndex = 0;
@@ -257,12 +340,14 @@ public final class StableMediaController implements SurfaceHolder.Callback {
     }
 
     public void clearPlaybackAndStandby() {
+        setState("STOPPING", "");
         cancelTimers();
         sessionId++;
         pendingStartAfterSurface = false;
+        pendingStartAfterSeek = false;
         preservePausedOnPrepare = false;
         releasePlayer();
-        buffering = false;
+        endBufferingTimer();
         wasRecovering = false;
         title = "";
         posterUrl = "";
@@ -277,22 +362,36 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         urls.clear();
         episodes.clear();
         setState("IDLE", "");
-        if (listener != null) {
-            listener.onPlaybackStoppedToStandby();
-        }
+        if (listener != null) listener.onPlaybackStoppedToStandby();
     }
 
     public void stopAndRelease(boolean notifyStandby) {
+        setState("STOPPING", "");
         cancelTimers();
         sessionId++;
         pendingStartAfterSurface = false;
+        pendingStartAfterSeek = false;
         releasePlayer();
-        buffering = false;
+        endBufferingTimer();
         wasRecovering = false;
         setState("STOPPED", "");
-        if (notifyStandby && listener != null) {
-            listener.onPlaybackStoppedToStandby();
+        if (notifyStandby && listener != null) listener.onPlaybackStoppedToStandby();
+    }
+
+    private void recordError(int what, int extra, String stage, String msg) {
+        lastErrorWhat = what;
+        lastErrorExtra = extra;
+        lastErrorStage = stage != null ? stage : "";
+        lastErrorMessage = msg != null ? msg : ("MediaPlayer error(" + what + "," + extra + ")");
+        lastErrorTimeMs = System.currentTimeMillis();
+    }
+
+    private void endBufferingTimer() {
+        if (buffering && bufferingStartedAt > 0) {
+            totalBufferingMs += Math.max(0L, System.currentTimeMillis() - bufferingStartedAt);
         }
+        buffering = false;
+        bufferingStartedAt = 0;
     }
 
     private void releasePlayer() {
@@ -301,11 +400,14 @@ public final class StableMediaController implements SurfaceHolder.Callback {
             try { player.setOnErrorListener(null); } catch (Exception ignore) {}
             try { player.setOnInfoListener(null); } catch (Exception ignore) {}
             try { player.setOnCompletionListener(null); } catch (Exception ignore) {}
+            try { player.setOnSeekCompleteListener(null); } catch (Exception ignore) {}
             try { player.setOnVideoSizeChangedListener(null); } catch (Exception ignore) {}
             try { player.stop(); } catch (Exception ignore) {}
             try { player.reset(); } catch (Exception ignore) {}
             try { player.release(); } catch (Exception ignore) {}
             player = null;
+            playerReleasedCount++;
+            activePlayerCount = 0;
         }
     }
 
@@ -313,17 +415,18 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         cancelTimers();
         if (!surfaceReady) {
             pendingStartAfterSurface = true;
-            setState("LOADING", "正在初始化画面…");
+            setState("PREPARING", "正在初始化画面…");
             return;
         }
         pendingStartAfterSurface = false;
+        pendingStartAfterSeek = false;
         final int sid = ++sessionId;
         releasePlayer();
         sessionStartMs = System.currentTimeMillis();
         firstFrameMs = 0;
         videoWidth = 0;
         videoHeight = 0;
-        buffering = false;
+        endBufferingTimer();
         lastProgressPos = -1;
         lastProgressAt = System.currentTimeMillis();
 
@@ -332,12 +435,14 @@ public final class StableMediaController implements SurfaceHolder.Callback {
             String loadMsg = isVod()
                     ? (episodeTitle.length() > 0 ? ("正在加载 " + episodeTitle + "…") : "正在加载影片…")
                     : ("正在连接直播… " + title);
-            setState("LOADING", loadMsg);
+            setState("PREPARING", loadMsg);
         }
 
         try {
             final MediaPlayer mp = new MediaPlayer();
             player = mp;
+            playerCreatedCount++;
+            activePlayerCount = 1;
             mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
             mp.setDisplay(surfaceView.getHolder());
             mp.setScreenOnWhilePlaying(true);
@@ -345,9 +450,23 @@ public final class StableMediaController implements SurfaceHolder.Callback {
             mp.setOnSeekCompleteListener(new MediaPlayer.OnSeekCompleteListener() {
                 @Override public void onSeekComplete(MediaPlayer m) {
                     if (sid != sessionId) return;
-                    if (listener != null) {
-                        listener.onStateChanged(state, "");
-                        listener.onTelemetryChanged();
+                    cancelSeekFallback();
+                    if (pendingStartAfterSeek) {
+                        pendingStartAfterSeek = false;
+                        if (preservePausedOnPrepare) {
+                            preservePausedOnPrepare = false;
+                            setState("PAUSED", "");
+                            return;
+                        }
+                        try { m.start(); } catch (Exception ignore) {}
+                        setState("PLAYING", "");
+                        armWatchdog(sid);
+                        return;
+                    }
+                    if ("SEEKING".equals(state)) {
+                        setState(m.isPlaying() ? "PLAYING" : "PAUSED", "");
+                    } else if (listener != null) {
+                        listener.onTelemetryChanged(true);
                     }
                 }
             });
@@ -358,7 +477,7 @@ public final class StableMediaController implements SurfaceHolder.Callback {
                     videoWidth = w;
                     videoHeight = h;
                     applyAspectRatio(w, h);
-                    if (listener != null) listener.onTelemetryChanged();
+                    if (listener != null) listener.onTelemetryChanged(true);
                 }
             });
 
@@ -369,19 +488,30 @@ public final class StableMediaController implements SurfaceHolder.Callback {
                     if (firstFrameMs == 0) {
                         firstFrameMs = System.currentTimeMillis() - sessionStartMs;
                     }
-                    if (startPositionMs > 3000 && isVod()) {
-                        try { m.seekTo(startPositionMs); } catch (Exception ignore) {}
-                        startPositionMs = 0;
-                    }
-                    buffering = false;
+                    endBufferingTimer();
                     wasRecovering = false;
+                    // Safe Android 4.4.2 ordering: seekTo BEFORE start() and wait for OnSeekComplete!
+                    if (startPositionMs > 3000 && isVod()) {
+                        int target = startPositionMs;
+                        startPositionMs = 0;
+                        pendingStartAfterSeek = true;
+                        seekCount++;
+                        lastSeekLog = "initial-resume 0s->" + (target / 1000) + "s";
+                        setState("SEEKING", "正在恢复播放进度…");
+                        try {
+                            m.seekTo(target);
+                            armSeekFallback(sid);
+                            return;
+                        } catch (Exception ignore) {
+                            pendingStartAfterSeek = false;
+                        }
+                    }
                     if (preservePausedOnPrepare) {
                         preservePausedOnPrepare = false;
                         setState("PAUSED", "");
                         return;
                     }
                     m.start();
-                    // Auto-dismiss buffering quietly without spamming "缓冲完成"
                     setState("PLAYING", "");
                     armWatchdog(sid);
                 }
@@ -391,10 +521,12 @@ public final class StableMediaController implements SurfaceHolder.Callback {
                 @Override public boolean onInfo(MediaPlayer m, int what, int extra) {
                     if (sid != sessionId) return false;
                     if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
-                        buffering = true;
-                        bufferingCount++;
+                        if (!buffering) {
+                            buffering = true;
+                            bufferingStartedAt = System.currentTimeMillis();
+                            bufferingCount++;
+                        }
                         armBufferTimeout(sid);
-                        // Debounce short buffering (< 1.5s) to prevent visual flashing
                         if (bufferShowDebounceTask != null) main.removeCallbacks(bufferShowDebounceTask);
                         bufferShowDebounceTask = new Runnable() {
                             @Override public void run() {
@@ -405,14 +537,14 @@ public final class StableMediaController implements SurfaceHolder.Callback {
                         };
                         main.postDelayed(bufferShowDebounceTask, 1500L);
                     } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END || what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) {
-                        buffering = false;
+                        endBufferingTimer();
                         if (bufferShowDebounceTask != null) { main.removeCallbacks(bufferShowDebounceTask); bufferShowDebounceTask = null; }
                         cancelBufferTimeout();
                         cancelLoadTimeout();
                         if (firstFrameMs == 0) {
                             firstFrameMs = System.currentTimeMillis() - sessionStartMs;
                         }
-                        if (!"PLAYING".equals(state)) {
+                        if (!"PLAYING".equals(state) && !"PAUSED".equals(state)) {
                             wasRecovering = false;
                             setState("PLAYING", "");
                         }
@@ -424,8 +556,8 @@ public final class StableMediaController implements SurfaceHolder.Callback {
             mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
                 @Override public boolean onError(MediaPlayer m, int what, int extra) {
                     if (sid != sessionId) return true;
-                    lastErrorCode = what;
-                    lastErrorMessage = "MediaPlayer error(" + what + "," + extra + ")";
+                    String stage = state;
+                    recordError(what, extra, stage, "MediaPlayer(what=" + what + ", extra=" + extra + ") @" + stage);
                     attemptRecovery(sid, lastErrorMessage);
                     return true;
                 }
@@ -437,12 +569,13 @@ public final class StableMediaController implements SurfaceHolder.Callback {
                     cancelTimers();
                     if (isVod()) {
                         if (episodeIndex + 1 < episodes.size()) {
-                            setState("LOADING", "即将播放下一集…");
+                            setState("PREPARING", "即将播放下一集…");
                             nextEpisode();
                         } else {
-                            setState("STOPPED", "本剧已播放完毕");
+                            setState("ENDED", "本剧已播放完毕");
                         }
                     } else {
+                        recordError(-4, 0, "LIVE_COMPLETION", "直播流意外中断");
                         attemptRecovery(sid, "直播流意外中断");
                     }
                 }
@@ -452,8 +585,7 @@ public final class StableMediaController implements SurfaceHolder.Callback {
             mp.prepareAsync();
             armLoadTimeout(sid);
         } catch (Exception e) {
-            lastErrorCode = -1;
-            lastErrorMessage = e.getMessage() != null ? e.getMessage() : "数据源初始化失败";
+            recordError(-1, 0, "DATA_SOURCE", e.getClass().getSimpleName() + ": " + e.getMessage());
             attemptRecovery(sid, lastErrorMessage);
         }
     }
@@ -463,10 +595,11 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         loadTimeoutTask = new Runnable() {
             @Override public void run() {
                 if (sid != sessionId || "PLAYING".equals(state)) return;
-                attemptRecovery(sid, "起播等待超时");
+                recordError(-110, 0, "PREPARE_TIMEOUT", "起播等待超时(" + (profile.loadTimeoutMs / 1000) + "s)");
+                attemptRecovery(sid, lastErrorMessage);
             }
         };
-        main.postDelayed(loadTimeoutTask, LOAD_TIMEOUT_MS);
+        main.postDelayed(loadTimeoutTask, profile.loadTimeoutMs);
     }
 
     private void armBufferTimeout(final int sid) {
@@ -474,10 +607,34 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         bufferTimeoutTask = new Runnable() {
             @Override public void run() {
                 if (sid != sessionId || !buffering) return;
-                attemptRecovery(sid, "持续缓冲超时");
+                recordError(-111, 0, "BUFFER_TIMEOUT", "持续缓冲超时(" + (profile.bufferToleranceMs / 1000) + "s)");
+                attemptRecovery(sid, lastErrorMessage);
             }
         };
-        main.postDelayed(bufferTimeoutTask, BUFFER_TOLERANCE_MS);
+        main.postDelayed(bufferTimeoutTask, profile.bufferToleranceMs);
+    }
+
+    private void armSeekFallback(final int sid) {
+        cancelSeekFallback();
+        seekFallbackTask = new Runnable() {
+            @Override public void run() {
+                if (sid != sessionId || player == null) return;
+                if (pendingStartAfterSeek) {
+                    pendingStartAfterSeek = false;
+                    if (!preservePausedOnPrepare) {
+                        try { player.start(); } catch (Exception ignore) {}
+                        setState("PLAYING", "");
+                        armWatchdog(sid);
+                    } else {
+                        preservePausedOnPrepare = false;
+                        setState("PAUSED", "");
+                    }
+                } else if ("SEEKING".equals(state)) {
+                    setState(player.isPlaying() ? "PLAYING" : "PAUSED", "");
+                }
+            }
+        };
+        main.postDelayed(seekFallbackTask, 6000L);
     }
 
     private void armWatchdog(final int sid) {
@@ -495,19 +652,24 @@ public final class StableMediaController implements SurfaceHolder.Callback {
                             lastValidPositionMs = pos;
                             lastProgressAt = now;
                             if (buffering) {
-                                buffering = false;
+                                endBufferingTimer();
                                 cancelBufferTimeout();
                                 setState("PLAYING", "");
                             }
                             if (sameSourceRetries > 0 && (now - sessionStartMs) > 25000L) {
                                 sameSourceRetries = 0;
                             }
-                        } else if (now - lastProgressAt >= BUFFER_TOLERANCE_MS) {
-                            attemptRecovery(sid, "播放进度长时间未推进");
+                        } else if (now - lastProgressAt >= profile.bufferToleranceMs) {
+                            recordError(-112, 0, "PROGRESS_STALL", "播放进度未推进(" + (profile.bufferToleranceMs / 1000) + "s)");
+                            attemptRecovery(sid, lastErrorMessage);
                             return;
                         }
+                        // Rate-limit periodic telemetry to every 6s (single-thread executor, zero thread storm!)
+                        if (listener != null && (now - lastTelemetryPushMs) >= 6000L) {
+                            lastTelemetryPushMs = now;
+                            listener.onTelemetryChanged(false);
+                        }
                     } catch (Exception ignore) {}
-                    if (listener != null) listener.onTelemetryChanged();
                     main.postDelayed(this, 3000L);
                 }
             }
@@ -517,18 +679,18 @@ public final class StableMediaController implements SurfaceHolder.Callback {
 
     private void attemptRecovery(final int sid, String reason) {
         if (sid != sessionId) return;
-        // CRITICAL VOD RECOVERY: preserve last valid playback position so episode never restarts from 00:00!
         if (isVod()) {
             int curMs = getPositionMs();
             if (curMs > 2000) startPositionMs = curMs;
             else if (lastValidPositionMs > 2000) startPositionMs = lastValidPositionMs;
         }
         cancelTimers();
-        if (sameSourceRetries < MAX_SAME_SOURCE_RETRIES) {
+        if (sameSourceRetries < profile.maxRetries) {
             sameSourceRetries++;
+            totalRecoveryCount++;
             wasRecovering = true;
             long delay = RETRY_DELAYS_MS[Math.min(sameSourceRetries - 1, RETRY_DELAYS_MS.length - 1)];
-            String recMsg = (isVod() ? "正在恢复视频播放…" : "正在恢复直播连接…") + " (" + sameSourceRetries + "/" + MAX_SAME_SOURCE_RETRIES + ")";
+            String recMsg = (isVod() ? "正在恢复视频播放…" : "正在恢复直播连接…") + " (" + sameSourceRetries + "/" + profile.maxRetries + ")";
             setState("RECOVERING", recMsg);
             retryTask = new Runnable() {
                 @Override public void run() {
@@ -549,9 +711,8 @@ public final class StableMediaController implements SurfaceHolder.Callback {
             return;
         }
         releasePlayer();
-        buffering = false;
+        endBufferingTimer();
         wasRecovering = false;
-        lastErrorMessage = reason;
         setState("FAILED", "播放失败：" + reason);
     }
 
@@ -577,17 +738,14 @@ public final class StableMediaController implements SurfaceHolder.Callback {
         }
     }
 
-    private void cancelLoadTimeout() {
-        if (loadTimeoutTask != null) { main.removeCallbacks(loadTimeoutTask); loadTimeoutTask = null; }
-    }
-
-    private void cancelBufferTimeout() {
-        if (bufferTimeoutTask != null) { main.removeCallbacks(bufferTimeoutTask); bufferTimeoutTask = null; }
-    }
+    private void cancelLoadTimeout() { if (loadTimeoutTask != null) { main.removeCallbacks(loadTimeoutTask); loadTimeoutTask = null; } }
+    private void cancelBufferTimeout() { if (bufferTimeoutTask != null) { main.removeCallbacks(bufferTimeoutTask); bufferTimeoutTask = null; } }
+    private void cancelSeekFallback() { if (seekFallbackTask != null) { main.removeCallbacks(seekFallbackTask); seekFallbackTask = null; } }
 
     private void cancelTimers() {
         cancelLoadTimeout();
         cancelBufferTimeout();
+        cancelSeekFallback();
         if (bufferShowDebounceTask != null) { main.removeCallbacks(bufferShowDebounceTask); bufferShowDebounceTask = null; }
         if (retryTask != null) { main.removeCallbacks(retryTask); retryTask = null; }
         if (watchdogTask != null) { main.removeCallbacks(watchdogTask); watchdogTask = null; }
@@ -595,9 +753,10 @@ public final class StableMediaController implements SurfaceHolder.Callback {
 
     private void setState(String next, String toast) {
         state = next;
+        lastTelemetryPushMs = System.currentTimeMillis();
         if (listener != null) {
             listener.onStateChanged(next, toast);
-            listener.onTelemetryChanged();
+            listener.onTelemetryChanged(true);
         }
     }
 
@@ -609,9 +768,7 @@ public final class StableMediaController implements SurfaceHolder.Callback {
     }
 
     @Override public void surfaceChanged(SurfaceHolder holder, int format, int width, int height) {
-        if (videoWidth > 0 && videoHeight > 0) {
-            applyAspectRatio(videoWidth, videoHeight);
-        }
+        if (videoWidth > 0 && videoHeight > 0) applyAspectRatio(videoWidth, videoHeight);
     }
 
     @Override public void surfaceDestroyed(SurfaceHolder holder) {

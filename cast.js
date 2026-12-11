@@ -345,9 +345,14 @@
           '<button type="button" id="cast-con-vdown" class="btn-glass">音量-</button>' +
           '<button type="button" id="cast-con-vup" class="btn-glass">音量+</button>' +
           '<button type="button" id="cast-con-src" class="btn-glass">换源</button>' +
+          '<button type="button" id="cast-con-repair" class="btn-glass">修复当前播放</button>' +
           '<button type="button" id="cast-con-clear" class="btn-glass">停止播放并清空</button>' +
           '<button type="button" id="cast-con-stop" class="btn-glass">停止投屏</button>' +
         '</div>' +
+        '<details id="cast-health-details" class="cast-sub-section">' +
+          '<summary class="cast-sub-title" style="cursor:pointer;">播放健康与诊断</summary>' +
+          '<pre id="cast-health-pre" class="diag-pre">等待电视上报遥测…</pre>' +
+        '</details>' +
         '<div id="cast-sources-wrap" class="cast-sub-section" hidden>' +
           '<div class="cast-sub-title">切换片源</div>' +
           '<div id="cast-sources-list" class="cast-sources-list"></div>' +
@@ -379,6 +384,15 @@
       } else {
         sendCastCommand('switchSource', {});
       }
+    };
+    el('cast-con-repair').onclick = function () {
+      if (el('cast-seek-hint')) { el('cast-seek-hint').textContent = '正在修复当前播放（保持连接与进度）…'; }
+      sendCastCommand('repairPlayback', {}, function () {
+        w.setTimeout(function () {
+          if (el('cast-seek-hint')) { el('cast-seek-hint').textContent = ''; }
+          pollReceiverStatus();
+        }, 1200);
+      });
     };
     el('cast-con-clear').onclick = function () { clearPlaybackKeepConnection(); };
     el('cast-con-stop').onclick = function () { stopCasting(); };
@@ -761,6 +775,15 @@
 
       renderConsoleSources();
       renderConsoleEpisodes();
+      var healthPre = el('cast-health-pre');
+      if (healthPre) {
+        healthPre.textContent =
+          '健康评估: ' + (st.healthStatus || '正常') + '  |  状态: ' + (st.playerState || 'IDLE') + '\n' +
+          '分辨率: ' + (st.videoWidth || 0) + 'x' + (st.videoHeight || 0) + '  |  可用内存: ' + (st.freeRamMb || 0) + ' MB  |  Wi-Fi: ' + (st.wifiDbm || 0) + ' dBm\n' +
+          '缓冲次数: ' + (st.bufferingCount || 0) + ' (累计 ' + Math.round((st.totalBufferingMs || 0) / 1000) + 's)  |  Seek 次数: ' + (st.seekCount || 0) + '\n' +
+          '播放器(建/释): ' + (st.playerCreatedCount || 0) + '/' + (st.playerReleasedCount || 0) + '  |  运行时长: ' + (st.uptimeSec || 0) + 's\n' +
+          '最近原生错误: what=' + (st.errorWhat || st.errorCode || 0) + ' extra=' + (st.errorExtra || 0) + ' stage=' + (st.errorStage || '-') + (st.errorMessage ? (' (' + st.errorMessage + ')') : '');
+      }
     }
   }
 
@@ -812,7 +835,10 @@
         } else if (!err && data) {
           rec.online = !!data.deviceOnline;
           if (data.deviceName) { rec.deviceName = data.deviceName; }
-          btn.textContent = rec.deviceName + (isCurrent ? ' · 当前目标' : '') + (rec.online ? ' · 在线就绪' : ' · 离线');
+          var modelTag = data.sdkInt ? (' [API ' + data.sdkInt + ']') : '';
+          var playTag = (data.castStatus && data.castStatus.title && data.castStatus.playerState === 'PLAYING')
+            ? (' · 正在播放 ' + data.castStatus.title) : '';
+          btn.textContent = rec.deviceName + modelTag + (isCurrent ? ' · 当前目标' : '') + (rec.online ? ' · 在线' : ' · 离线') + playTag;
         }
       });
     });

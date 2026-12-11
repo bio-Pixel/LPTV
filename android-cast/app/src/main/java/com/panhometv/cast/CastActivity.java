@@ -90,7 +90,7 @@ public class CastActivity extends Activity implements StableMediaController.List
         root.addView(diagLayer);
         setContentView(root);
 
-        mediaCtrl = new StableMediaController(surfaceView, this);
+        mediaCtrl = new StableMediaController(this, surfaceView, this);
         cloudClient = new CloudCastClient(this, this);
         cloudClient.start();
         refreshStandbyMeta();
@@ -298,12 +298,35 @@ public class CastActivity extends Activity implements StableMediaController.List
         btnNetTest.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { runNetworkTestAsync(); }
         });
+        Button btnRereg = makeTvButton("重新注册并拉频道");
+        btnRereg.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                cloudClient.forceReregisterAsync();
+                refreshDiagnosticsText("已触发重新注册并拉取频道，2秒后请再次点击刷新…");
+            }
+        });
+        Button btnProfile = makeTvButton("切换兼容策略");
+        btnProfile.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String cur = DeviceProfile.getSavedProfilePref(CastActivity.this);
+                int idx = 0;
+                for (int i = 0; i < DeviceProfile.PROFILE_IDS.length; i++) {
+                    if (DeviceProfile.PROFILE_IDS[i].equals(cur)) { idx = i; break; }
+                }
+                String next = DeviceProfile.PROFILE_IDS[(idx + 1) % DeviceProfile.PROFILE_IDS.length];
+                DeviceProfile.saveProfilePref(CastActivity.this, next);
+                mediaCtrl.reloadProfile();
+                refreshDiagnosticsText("已切换策略为：" + DeviceProfile.PROFILE_LABELS[(idx + 1) % DeviceProfile.PROFILE_LABELS.length]);
+            }
+        });
         Button btnBack = makeTvButton("返回待机界面");
         btnBack.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { closeDiagnostics(); }
         });
         testRow.addView(btnPlayUrl);
         testRow.addView(btnNetTest);
+        testRow.addView(btnRereg);
+        testRow.addView(btnProfile);
         testRow.addView(btnBack);
         box.addView(testRow);
 
@@ -394,12 +417,26 @@ public class CastActivity extends Activity implements StableMediaController.List
         getWindowManager().getDefaultDisplay().getMetrics(dm);
         StringBuilder sb = new StringBuilder();
         sb.append(DiagnosticsHelper.buildHardwareReport(this, dm)).append("\n");
+        sb.append("--- 播放健康与资源监控 ---\n");
+        sb.append("健康评估: ").append(mediaCtrl.assessHealth())
+          .append(" | 运行时长: ").append(mediaCtrl.getUptimeSec()).append("s")
+          .append(" | 播放器(建/释/活): ").append(mediaCtrl.getPlayerCreatedCount()).append("/")
+          .append(mediaCtrl.getPlayerReleasedCount()).append("/").append(mediaCtrl.getActivePlayerCount()).append("\n");
         sb.append("播放状态: ").append(mediaCtrl.getState())
+          .append(" | Surface: ").append(mediaCtrl.isSurfaceReady() ? "就绪" : "未就绪")
           .append(" | 分辨率: ").append(mediaCtrl.getVideoWidth()).append("x").append(mediaCtrl.getVideoHeight())
-          .append(" | 首帧: ").append(mediaCtrl.getFirstFrameMs()).append("ms")
-          .append(" | 缓冲次数: ").append(mediaCtrl.getBufferingCount())
-          .append(" | 错误码: ").append(mediaCtrl.getLastErrorCode()).append("\n");
-        sb.append("云端地址: ").append(cloudClient.getServerUrl()).append(" | 已加载直播频道: ").append(channels.size());
+          .append(" | 首帧: ").append(mediaCtrl.getFirstFrameMs()).append("ms\n");
+        sb.append("缓冲: ").append(mediaCtrl.getBufferingCount()).append("次 (累计 ")
+          .append(mediaCtrl.getTotalBufferingMs() / 1000).append("s) | 恢复: ")
+          .append(mediaCtrl.getTotalRecoveryCount()).append("次 | Seek: ")
+          .append(mediaCtrl.getSeekCount()).append("次 [").append(mediaCtrl.getLastSeekLog()).append("]\n");
+        sb.append("最近原生错误(保留): what=").append(mediaCtrl.getLastErrorWhat())
+          .append(" extra=").append(mediaCtrl.getLastErrorExtra())
+          .append(" stage=").append(mediaCtrl.getLastErrorStage())
+          .append(" msg=").append(mediaCtrl.getLastErrorMessage()).append("\n");
+        sb.append("--- 云端与频道状态 ---\n");
+        sb.append("云端地址: ").append(cloudClient.getServerUrl()).append(" | 已加载频道: ").append(channels.size()).append("\n");
+        sb.append(cloudClient.getCloudDiagnostics());
         if (extraNet != null && extraNet.length() > 0) {
             sb.append("\n").append(extraNet);
         }
@@ -504,7 +541,7 @@ public class CastActivity extends Activity implements StableMediaController.List
     }
 
     @Override
-    public void onTelemetryChanged() {
+    public void onTelemetryChanged(boolean immediate) {
         if (cloudClient != null) cloudClient.reportStatusAsync(mediaCtrl);
     }
 
@@ -596,6 +633,8 @@ public class CastActivity extends Activity implements StableMediaController.List
             mediaCtrl.resume();
         } else if ("clearPlayback".equals(action)) {
             mediaCtrl.clearPlaybackAndStandby();
+        } else if ("repairPlayback".equals(action)) {
+            mediaCtrl.repairCurrentPlayback();
         } else if ("stop".equals(action)) {
             mediaCtrl.stopAndRelease(true);
         } else if ("seek".equals(action)) {

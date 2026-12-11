@@ -1,4 +1,4 @@
-package: name='com.panhometv.cast' versionCode='3' versionName='0.3' platformBuildVersionName='4.4.2-1456859'
+package: name='com.panhometv.cast' versionCode='4' versionName='0.4' platformBuildVersionName='4.4.2-1456859'
 sdkVersion:'19'
 targetSdkVersion:'28'
 uses-permission: name='android.permission.INTERNET'

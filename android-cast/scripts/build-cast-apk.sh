@@ -57,7 +57,7 @@ cp "$STAGE/resources.ap_" "$STAGE/unsigned.apk"
 (cd "$STAGE/dex" && zip -q -0 ../unsigned.apk classes.dex)
 "$BUILD_TOOLS/zipalign" -f 4 "$STAGE/unsigned.apk" "$STAGE/aligned.apk"
 
-APK="build/PanHomeTV-Cast-v0.3-api19.apk"
+APK="build/PanHomeTV-Cast-Universal-Lite-api19-armv7.apk"
 "$BUILD_TOOLS/apksigner" sign \
   --min-sdk-version 19 \
   --v1-signing-enabled true \

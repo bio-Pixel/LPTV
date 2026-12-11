@@ -858,7 +858,7 @@ function validateRemoteCommand(cmd) {
 }
 
 const CAST_ALLOWED_ACTIONS = new Set([
-  'play', 'pause', 'resume', 'stop', 'clearPlayback', 'seek', 'changeChannel',
+  'play', 'pause', 'resume', 'stop', 'clearPlayback', 'repairPlayback', 'seek', 'changeChannel',
   'nextEpisode', 'previousEpisode', 'selectEpisode', 'switchSource',
   'setVolume', 'getStatus'
 ]);
@@ -1047,7 +1047,12 @@ async function handleRemoteRegister(req, res) {
       deviceId,
       deviceToken,
       clientType: clientTypeReq,
-      deviceName: String((body && body.deviceName) || (clientTypeReq === 'android-cast-receiver' ? '长虹电视 (Pan Home Cast)' : 'LPTV 电视')).slice(0, 60),
+      deviceName: String((body && body.deviceName) || (clientTypeReq === 'android-cast-receiver' ? 'Pan Home Cast 电视' : 'LPTV 电视')).slice(0, 60),
+      deviceModel: String((body && body.deviceModel) || '').slice(0, 60),
+      sdkInt: parseInt((body && body.sdkInt) || 0, 10) || 0,
+      profile: String((body && body.profile) || 'auto').slice(0, 32),
+      appVersion: String((body && body.appVersion) || '').slice(0, 24),
+      protocolVersion: 1,
       pairCode: '',
       pairExpiresAt: 0,
       lastSeen: Date.now(),
@@ -1062,6 +1067,8 @@ async function handleRemoteRegister(req, res) {
         totalEpisodes: 0,
         sourceName: '',
         sourceIndex: 0,
+        positionMs: 0,
+        durationMs: 0,
         positionSec: 0,
         durationSec: 0,
         seekable: false,
@@ -1087,6 +1094,10 @@ async function handleRemoteRegister(req, res) {
     dev.lastSeen = Date.now();
     if (body && body.clientType) dev.clientType = clientTypeReq;
     if (body && body.deviceName) dev.deviceName = String(body.deviceName).slice(0, 60);
+    if (body && body.deviceModel) dev.deviceModel = String(body.deviceModel).slice(0, 60);
+    if (body && body.sdkInt) dev.sdkInt = parseInt(body.sdkInt, 10) || dev.sdkInt;
+    if (body && body.profile) dev.profile = String(body.profile).slice(0, 32);
+    if (body && body.appVersion) dev.appVersion = String(body.appVersion).slice(0, 24);
     if (body && body.state) dev.state = body.state;
     if (body.forceNewCode || !dev.pairCode || Date.now() > dev.pairExpiresAt) {
       refreshDevicePairCode(dev);
@@ -1098,6 +1109,11 @@ async function handleRemoteRegister(req, res) {
     deviceToken: dev.deviceToken,
     clientType: dev.clientType,
     deviceName: dev.deviceName,
+    deviceModel: dev.deviceModel || '',
+    sdkInt: dev.sdkInt || 0,
+    profile: dev.profile || 'auto',
+    appVersion: dev.appVersion || '',
+    protocolVersion: 1,
     pairCode: dev.pairCode,
     pairExpiresAt: dev.pairExpiresAt,
     pairedCount: dev.remotes.size
@@ -1412,7 +1428,17 @@ async function handleCastStatus(req, res) {
       buffering: body.buffering !== undefined ? !!body.buffering : !!cur.buffering,
       recoveryAttempts: body.recoveryAttempts !== undefined ? (parseInt(body.recoveryAttempts, 10) || 0) : (cur.recoveryAttempts || 0),
       errorCode: body.errorCode !== undefined ? (parseInt(body.errorCode, 10) || 0) : (cur.errorCode || 0),
+      errorWhat: body.errorWhat !== undefined ? (parseInt(body.errorWhat, 10) || 0) : (cur.errorWhat || 0),
+      errorExtra: body.errorExtra !== undefined ? (parseInt(body.errorExtra, 10) || 0) : (cur.errorExtra || 0),
+      errorStage: String(body.errorStage !== undefined ? body.errorStage : (cur.errorStage || '')).slice(0, 40),
       errorMessage: String(body.errorMessage !== undefined ? body.errorMessage : (cur.errorMessage || '')).slice(0, 160),
+      bufferingCount: body.bufferingCount !== undefined ? (parseInt(body.bufferingCount, 10) || 0) : (cur.bufferingCount || 0),
+      totalBufferingMs: body.totalBufferingMs !== undefined ? (parseInt(body.totalBufferingMs, 10) || 0) : (cur.totalBufferingMs || 0),
+      seekCount: body.seekCount !== undefined ? (parseInt(body.seekCount, 10) || 0) : (cur.seekCount || 0),
+      playerCreatedCount: body.playerCreatedCount !== undefined ? (parseInt(body.playerCreatedCount, 10) || 0) : (cur.playerCreatedCount || 0),
+      playerReleasedCount: body.playerReleasedCount !== undefined ? (parseInt(body.playerReleasedCount, 10) || 0) : (cur.playerReleasedCount || 0),
+      uptimeSec: body.uptimeSec !== undefined ? (parseInt(body.uptimeSec, 10) || 0) : (cur.uptimeSec || 0),
+      healthStatus: String(body.healthStatus !== undefined ? body.healthStatus : (cur.healthStatus || '正常')).slice(0, 40),
       videoWidth: body.videoWidth !== undefined ? (parseInt(body.videoWidth, 10) || 0) : (cur.videoWidth || 0),
       videoHeight: body.videoHeight !== undefined ? (parseInt(body.videoHeight, 10) || 0) : (cur.videoHeight || 0),
       wifiDbm: body.wifiDbm !== undefined ? (parseInt(body.wifiDbm, 10) || 0) : (cur.wifiDbm || 0),
@@ -1433,6 +1459,11 @@ async function handleCastStatus(req, res) {
       connected: true,
       deviceId: dev.deviceId,
       deviceName: dev.deviceName || 'LPTV 电视',
+      deviceModel: dev.deviceModel || '',
+      sdkInt: dev.sdkInt || 0,
+      profile: dev.profile || 'auto',
+      appVersion: dev.appVersion || '',
+      protocolVersion: 1,
       clientType: dev.clientType || 'web-browser',
       deviceOnline: (Date.now() - dev.lastSeen) < ONLINE_WINDOW_MS,
       lastSeenMsAgo: Date.now() - dev.lastSeen,

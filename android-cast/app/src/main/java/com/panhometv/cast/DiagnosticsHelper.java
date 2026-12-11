@@ -113,16 +113,24 @@ public final class DiagnosticsHelper {
 
     @SuppressWarnings("deprecation")
     public static String buildHardwareReport(Context ctx, DisplayMetrics dm) {
+        DeviceProfile prof = DeviceProfile.resolve(ctx);
         StringBuilder sb = new StringBuilder();
-        sb.append("设备型号: ").append(Build.MANUFACTURER).append(" ").append(Build.MODEL).append("\n");
-        sb.append("系统版本: Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
+        sb.append("设备型号: ").append(Build.MANUFACTURER).append(" / ").append(Build.BRAND).append(" / ").append(Build.MODEL).append("\n");
+        sb.append("硬件平台: HW=").append(Build.HARDWARE).append(" | BOARD=").append(Build.BOARD).append(" | DEV=").append(Build.DEVICE).append("\n");
+        sb.append("系统版本: 报告 Android ").append(Build.VERSION.RELEASE)
+          .append(" | 实际 API ").append(Build.VERSION.SDK_INT);
+        if (DeviceProfile.isVersionSpoofed()) {
+            sb.append(" [固件伪装版本号, 按 API ").append(Build.VERSION.SDK_INT).append(" 兼容运行]");
+        }
+        sb.append("\n");
+        sb.append("固件指纹: ").append(Build.FINGERPRINT).append("\n");
+        sb.append("兼容策略: ").append(prof.label).append(" (安装ID: ").append(DeviceProfile.getOrCreateInstallUuid(ctx)).append(")\n");
         sb.append("CPU 架构: ").append(Build.CPU_ABI).append(" / ").append(Build.CPU_ABI2).append("\n");
-        sb.append("内存状态: 可用 ").append(getFreeRamMb(ctx)).append(" MB / 总计 ").append(getTotalRamMb(ctx)).append(" MB\n");
-        sb.append("内置存储: 可用 ").append(getFreeStorageMb()).append(" MB\n");
+        sb.append("内存状态: 可用 ").append(getFreeRamMb(ctx)).append(" MB / 总计 ").append(getTotalRamMb(ctx)).append(" MB | 存储可用 ").append(getFreeStorageMb()).append(" MB\n");
         if (dm != null) {
             sb.append("屏幕分辨率: ").append(dm.widthPixels).append("x").append(dm.heightPixels).append("\n");
         }
-        sb.append("解码器: ").append(getDecoderSummary()).append("\n");
+        sb.append("Android 解码器枚举: ").append(getDecoderSummary()).append("\n");
         sb.append(getWifiSummary(ctx));
         return sb.toString();
     }
