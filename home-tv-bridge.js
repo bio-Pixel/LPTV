@@ -858,8 +858,8 @@ function validateRemoteCommand(cmd) {
 }
 
 const CAST_ALLOWED_ACTIONS = new Set([
-  'play', 'pause', 'resume', 'stop', 'clearPlayback', 'repairPlayback', 'seek', 'changeChannel',
-  'nextEpisode', 'previousEpisode', 'selectEpisode', 'switchSource',
+  'play', 'pause', 'resume', 'stop', 'clearPlayback', 'repairPlayback', 'handoffLocal', 'setPlaybackMode',
+  'seek', 'changeChannel', 'nextEpisode', 'previousEpisode', 'selectEpisode', 'switchSource',
   'setVolume', 'getStatus'
 ]);
 const castSeenCommandIds = new Map(); // commandId -> seenAt (5-minute replay window)
@@ -1362,6 +1362,11 @@ async function handleCastCommand(req, res) {
     };
   } else if (act === 'clearPlayback' || act === 'stop') {
     dev.activeMedia = null;
+    clearRelayCacheForDevice(dev.deviceId);
+  } else if (act === 'handoffLocal') {
+    // TV continues playing natively under TV remote; external Cast control session ends cleanly
+  } else if (act === 'setPlaybackMode' && v.envelope.payload && v.envelope.payload.playbackMode) {
+    dev.playbackMode = String(v.envelope.payload.playbackMode).slice(0, 24);
   }
 
   dev.queue.push({
@@ -1403,12 +1408,21 @@ async function handleCastStatus(req, res) {
     if (!dev || dev.deviceToken !== devToken) return sendJSON(res, 401, { error: '设备令牌无效' });
     dev.lastSeen = Date.now();
     const cur = dev.castStatus || {};
+    const incomingSid = String(body.sessionId || cur.sessionId || '').slice(0, 80);
+    const incomingRev = body.revision !== undefined ? (parseInt(body.revision, 10) || 0) : ((cur.revision || 0) + 1);
+    // Guard against stale revisions within the same PlaybackSession
+    if (cur.sessionId && incomingSid && cur.sessionId === incomingSid && typeof cur.revision === 'number' && incomingRev < cur.revision) {
+      return sendJSON(res, 200, { success: true, ignoredStale: true, revision: cur.revision });
+    }
     const posMs = body.positionMs !== undefined ? Math.max(0, parseInt(body.positionMs, 10) || 0)
       : (body.positionSec !== undefined ? Math.max(0, (parseInt(body.positionSec, 10) || 0) * 1000) : (cur.positionMs || 0));
     const durMs = body.durationMs !== undefined ? Math.max(0, parseInt(body.durationMs, 10) || 0)
       : (body.durationSec !== undefined ? Math.max(0, (parseInt(body.durationSec, 10) || 0) * 1000) : (cur.durationMs || 0));
     dev.castStatus = {
       protocolVersion: 1,
+      sessionId: incomingSid,
+      revision: incomingRev,
+      playbackMode: String(body.playbackMode || dev.playbackMode || cur.playbackMode || 'auto').slice(0, 24),
       mediaSessionId: body.mediaSessionId !== undefined ? (parseInt(body.mediaSessionId, 10) || 0) : (cur.mediaSessionId || 0),
       playerState: String(body.playerState || cur.playerState || 'IDLE').slice(0, 24),
       mediaType: String(body.mediaType !== undefined ? body.mediaType : (cur.mediaType || '')).toLowerCase().slice(0, 16),
@@ -1437,8 +1451,21 @@ async function handleCastStatus(req, res) {
       seekCount: body.seekCount !== undefined ? (parseInt(body.seekCount, 10) || 0) : (cur.seekCount || 0),
       playerCreatedCount: body.playerCreatedCount !== undefined ? (parseInt(body.playerCreatedCount, 10) || 0) : (cur.playerCreatedCount || 0),
       playerReleasedCount: body.playerReleasedCount !== undefined ? (parseInt(body.playerReleasedCount, 10) || 0) : (cur.playerReleasedCount || 0),
+      activePlayerCount: body.activePlayerCount !== undefined ? (parseInt(body.activePlayerCount, 10) || 0) : (cur.activePlayerCount || 0),
       uptimeSec: body.uptimeSec !== undefined ? (parseInt(body.uptimeSec, 10) || 0) : (cur.uptimeSec || 0),
       healthStatus: String(body.healthStatus !== undefined ? body.healthStatus : (cur.healthStatus || '正常')).slice(0, 40),
+      androidRelease: String(body.androidRelease !== undefined ? body.androidRelease : (cur.androidRelease || '')).slice(0, 24),
+      sdkInt: body.sdkInt !== undefined ? (parseInt(body.sdkInt, 10) || 0) : (cur.sdkInt || 0),
+      webViewVersion: String(body.webViewVersion !== undefined ? body.webViewVersion : (cur.webViewVersion || 'N/A')).slice(0, 40),
+      playerName: String(body.playerName !== undefined ? body.playerName : (cur.playerName || 'Android MediaPlayer')).slice(0, 48),
+      decodeMode: String(body.decodeMode !== undefined ? body.decodeMode : (cur.decodeMode || 'HW (SurfaceView)')).slice(0, 32),
+      protocol: String(body.protocol !== undefined ? body.protocol : (cur.protocol || '')).slice(0, 16),
+      videoCodec: String(body.videoCodec !== undefined ? body.videoCodec : (cur.videoCodec || '')).slice(0, 24),
+      bitrateKbps: body.bitrateKbps !== undefined ? (parseInt(body.bitrateKbps, 10) || 0) : (cur.bitrateKbps || 0),
+      throughputKbps: body.throughputKbps !== undefined ? (parseInt(body.throughputKbps, 10) || 0) : (cur.throughputKbps || 0),
+      bufferedSec: body.bufferedSec !== undefined ? (parseInt(body.bufferedSec, 10) || 0) : cur.bufferedSec,
+      droppedFrames: body.droppedFrames !== undefined ? (parseInt(body.droppedFrames, 10) || 0) : cur.droppedFrames,
+      viaRelay: body.viaRelay !== undefined ? !!body.viaRelay : !!cur.viaRelay,
       videoWidth: body.videoWidth !== undefined ? (parseInt(body.videoWidth, 10) || 0) : (cur.videoWidth || 0),
       videoHeight: body.videoHeight !== undefined ? (parseInt(body.videoHeight, 10) || 0) : (cur.videoHeight || 0),
       wifiDbm: body.wifiDbm !== undefined ? (parseInt(body.wifiDbm, 10) || 0) : (cur.wifiDbm || 0),
@@ -1446,7 +1473,7 @@ async function handleCastStatus(req, res) {
       statusTimestamp: body.statusTimestamp !== undefined ? (parseInt(body.statusTimestamp, 10) || Date.now()) : Date.now(),
       updatedAt: Date.now()
     };
-    return sendJSON(res, 200, { success: true });
+    return sendJSON(res, 200, { success: true, revision: incomingRev });
   }
 
   if (req.method === 'GET') {
@@ -1617,6 +1644,209 @@ async function handleRemoteStt(req, res, reqUrl) {
   }
 }
 
+// ==================== Mode B: Optional Authorized Bounded LAN Relay & Traffic Stats ====================
+const RELAY_ENABLED = process.env.ENABLE_LAN_RELAY === '1';
+const RELAY_TTL_MS = 2 * 3600 * 1000;
+const RELAY_MAX_CACHE_BYTES = 16 * 1024 * 1024;
+const authorizedRelayGrants = new Map(); // grantId -> { url, baseOrigin, deviceId, referer, expiresAt }
+const relaySegmentCache = new Map(); // cacheKey -> { buf, contentType, deviceId, ts }
+let relayCacheBytes = 0;
+const bridgeTrafficStats = {
+  lanRelayBytes: 0,
+  lanRelayRequests: 0,
+  ossBytes: 0,
+  signalingRequests: 0,
+  startedAt: Date.now()
+};
+
+function clearRelayCacheForDevice(deviceId) {
+  if (!deviceId) return;
+  for (const [k, v] of relaySegmentCache.entries()) {
+    if (v.deviceId === deviceId) {
+      relayCacheBytes = Math.max(0, relayCacheBytes - v.buf.length);
+      relaySegmentCache.delete(k);
+    }
+  }
+}
+
+function putRelayCache(key, buf, contentType, deviceId) {
+  if (!buf || buf.length > 4 * 1024 * 1024) return;
+  while (relayCacheBytes + buf.length > RELAY_MAX_CACHE_BYTES && relaySegmentCache.size > 0) {
+    const oldestKey = relaySegmentCache.keys().next().value;
+    const old = relaySegmentCache.get(oldestKey);
+    if (old) relayCacheBytes = Math.max(0, relayCacheBytes - old.buf.length);
+    relaySegmentCache.delete(oldestKey);
+  }
+  relaySegmentCache.set(key, { buf, contentType, deviceId, ts: Date.now() });
+  relayCacheBytes += buf.length;
+}
+
+function isPublicHttpUrl(raw) {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+    const h = u.hostname.toLowerCase();
+    if (h === 'localhost' || h === '127.0.0.1' || h === '::1' || h.endsWith('.local')) return false;
+    if (/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/.test(h)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function handleCastTraffic(req, res) {
+  return sendJSON(res, 200, {
+    relayEnabled: RELAY_ENABLED,
+    relayCacheBytes,
+    activeGrants: authorizedRelayGrants.size,
+    lanRelayBytes: bridgeTrafficStats.lanRelayBytes,
+    lanRelayRequests: bridgeTrafficStats.lanRelayRequests,
+    ossBytes: bridgeTrafficStats.ossBytes,
+    signalingRequests: bridgeTrafficStats.signalingRequests,
+    uptimeSec: Math.floor((Date.now() - bridgeTrafficStats.startedAt) / 1000)
+  });
+}
+
+async function handleRelayRegister(req, res) {
+  const remoteToken = String(req.headers['x-remote-token'] || '');
+  const sess = remoteSessions.get(remoteToken);
+  if (!sess || Date.now() > sess.expiresAt) {
+    return sendJSON(res, 401, { error: '局域网代理需要有效的已配对会话' });
+  }
+  if (!RELAY_ENABLED) {
+    return sendJSON(res, 503, {
+      error: '当前云端实例默认关闭视频中转以节省公网流量；请在局域网主机以 ENABLE_LAN_RELAY=1 启动代理服务。'
+    });
+  }
+  let body;
+  try { body = await readJsonBody(req, 4096); } catch (e) { return sendJSON(res, e.httpStatus || 400, { error: e.message }); }
+  const targetUrl = String((body && body.url) || '').trim();
+  if (!isPublicHttpUrl(targetUrl)) {
+    return sendJSON(res, 400, { error: '仅允许中转已授权的公网 HTTP/HTTPS 视频源地址' });
+  }
+  // Prune expired grants
+  const now = Date.now();
+  for (const [k, g] of authorizedRelayGrants.entries()) {
+    if (g.expiresAt < now) authorizedRelayGrants.delete(k);
+  }
+  if (authorizedRelayGrants.size > 200) {
+    const oldest = authorizedRelayGrants.keys().next().value;
+    authorizedRelayGrants.delete(oldest);
+  }
+  const grantId = crypto.randomBytes(16).toString('hex');
+  const parsed = new URL(targetUrl);
+  authorizedRelayGrants.set(grantId, {
+    url: targetUrl,
+    baseOrigin: parsed.origin,
+    deviceId: sess.deviceId,
+    referer: String((body && body.referer) || parsed.origin + '/').slice(0, 256),
+    expiresAt: now + RELAY_TTL_MS
+  });
+  return sendJSON(res, 200, {
+    ok: true,
+    grantId,
+    relayUrl: '/api/relay/stream?grant=' + grantId
+  });
+}
+
+async function handleRelayStream(req, res, reqUrl) {
+  if (!RELAY_ENABLED) {
+    return sendJSON(res, 503, { error: 'LAN Relay 未启用' });
+  }
+  const grantId = String(reqUrl.searchParams.get('grant') || '');
+  const subUrl = reqUrl.searchParams.get('u');
+  const grant = authorizedRelayGrants.get(grantId);
+  if (!grant || Date.now() > grant.expiresAt) {
+    return sendJSON(res, 403, { error: '代理授权已失效，请重新发起播放' });
+  }
+  const targetUrl = subUrl ? String(subUrl) : grant.url;
+  if (!isPublicHttpUrl(targetUrl)) {
+    return sendJSON(res, 403, { error: '拒绝非公网或非法目标地址' });
+  }
+  const rangeHeader = req.headers.range ? String(req.headers.range) : '';
+  const cacheKey = grantId + '|' + targetUrl + '|' + rangeHeader;
+  const cached = relaySegmentCache.get(cacheKey);
+  if (cached && (Date.now() - cached.ts) < 60000) {
+    bridgeTrafficStats.lanRelayBytes += cached.buf.length;
+    bridgeTrafficStats.lanRelayRequests++;
+    res.writeHead(200, { 'Content-Type': cached.contentType, 'Content-Length': cached.buf.length, 'X-Relay-Cache': 'HIT' });
+    return res.end(cached.buf);
+  }
+
+  const upstreamHeaders = {
+    'User-Agent': 'Mozilla/5.0 (Linux; Android 4.4.2) PanHomeTV-Relay/1.0',
+    'Referer': grant.referer
+  };
+  if (rangeHeader) upstreamHeaders.Range = rangeHeader;
+
+  const fetchOnce = () => new Promise((resolve, reject) => {
+    const u = new URL(targetUrl);
+    const mod = u.protocol === 'https:' ? https : http;
+    const upReq = mod.request({
+      protocol: u.protocol,
+      hostname: u.hostname,
+      port: u.port || (u.protocol === 'https:' ? 443 : 80),
+      path: u.pathname + u.search,
+      method: req.method === 'HEAD' ? 'HEAD' : 'GET',
+      headers: upstreamHeaders,
+      timeout: 12000
+    }, (upRes) => {
+      const chunks = [];
+      let total = 0;
+      upRes.on('data', (c) => {
+        total += c.length;
+        if (total > 24 * 1024 * 1024) { upReq.destroy(); reject(new Error('单分片超过大小上限')); return; }
+        chunks.push(c);
+      });
+      upRes.on('end', () => resolve({ status: upRes.statusCode || 502, headers: upRes.headers, body: Buffer.concat(chunks) }));
+    });
+    upReq.on('timeout', () => { upReq.destroy(); reject(new Error('上游超时')); });
+    upReq.on('error', reject);
+    upReq.end();
+  });
+
+  let upstream;
+  try {
+    upstream = await fetchOnce();
+  } catch {
+    try { upstream = await fetchOnce(); } catch (e2) {
+      return sendJSON(res, 502, { error: '局域网代理拉取失败：' + e2.message });
+    }
+  }
+
+  const ct = String(upstream.headers['content-type'] || 'application/octet-stream');
+  const isM3u8 = /\.m3u8(\?|$)/i.test(targetUrl) || /mpegurl/i.test(ct);
+  if (isM3u8 && upstream.status >= 200 && upstream.status < 300) {
+    const text = upstream.body.toString('utf8');
+    const rewritten = text.split(/\r?\n/).map((line) => {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) return line;
+      try {
+        const resolved = new URL(trimmed, targetUrl).toString();
+        return '/api/relay/stream?grant=' + encodeURIComponent(grantId) + '&u=' + encodeURIComponent(resolved);
+      } catch {
+        return line;
+      }
+    }).join('\n');
+    const outBuf = Buffer.from(rewritten, 'utf8');
+    bridgeTrafficStats.lanRelayBytes += outBuf.length;
+    bridgeTrafficStats.lanRelayRequests++;
+    res.writeHead(200, { 'Content-Type': 'application/vnd.apple.mpegurl', 'Content-Length': outBuf.length, 'Cache-Control': 'no-cache' });
+    return res.end(outBuf);
+  }
+
+  if (upstream.status === 200 && upstream.body.length > 0) {
+    putRelayCache(cacheKey, upstream.body, ct, grant.deviceId);
+  }
+  bridgeTrafficStats.lanRelayBytes += upstream.body.length;
+  bridgeTrafficStats.lanRelayRequests++;
+  const outHeaders = { 'Content-Type': ct, 'Content-Length': upstream.body.length };
+  if (upstream.headers['content-range']) outHeaders['Content-Range'] = upstream.headers['content-range'];
+  if (upstream.headers['accept-ranges']) outHeaders['Accept-Ranges'] = upstream.headers['accept-ranges'];
+  res.writeHead(upstream.status, outHeaders);
+  return res.end(upstream.body);
+}
+
 function createServer() {
   return http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url || '/', 'http://localhost');
@@ -1645,6 +1875,11 @@ function createServer() {
       if (p === '/api/cast/command') return await handleCastCommand(req, res);
       if (p === '/api/cast/status') return await handleCastStatus(req, res);
       if (p === '/api/cast/channels') return handleCastChannels(req, res);
+      if (p === '/api/cast/traffic' && req.method === 'GET') return handleCastTraffic(req, res);
+
+      // Mode B: Optional Authorized Bounded LAN Relay (requires paired token + explicit session grant; never open proxy)
+      if (p === '/api/relay/register' && req.method === 'POST') return await handleRelayRegister(req, res);
+      if (p === '/api/relay/stream' && (req.method === 'GET' || req.method === 'HEAD')) return await handleRelayStream(req, res, reqUrl);
 
       if (p.startsWith('/api/')) {
         return sendJSON(res, 404, { error: '未开放的 API 路径' });

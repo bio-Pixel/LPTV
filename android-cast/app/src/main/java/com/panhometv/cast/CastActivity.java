@@ -1,7 +1,9 @@
 package com.panhometv.cast;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -18,6 +20,12 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebStorage;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
@@ -60,6 +68,12 @@ public class CastActivity extends Activity implements StableMediaController.List
     private TextView remoteKeyView;
     private EditText testUrlInput;
     private EditText serverUrlInput;
+
+    // Embedded WebView Portal + Maintenance Toolbar (lazy-created only when opened, zero overhead in pure native Cast mode!)
+    private LinearLayout webPortalLayer;
+    private WebView portalWebView;
+    private TextView webStatusText;
+    private boolean inWebPortal = false;
 
     private StableMediaController mediaCtrl;
     private CloudCastClient cloudClient;
@@ -226,12 +240,164 @@ public class CastActivity extends Activity implements StableMediaController.List
         btnDiag.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openDiagnostics(); }
         });
+        Button btnWeb = makeTvButton("网页门户与维护");
+        btnWeb.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openWebPortal(); }
+        });
 
         btnRow.addView(btnLive);
         btnRow.addView(btnRefresh);
         btnRow.addView(btnDiag);
+        btnRow.addView(btnWeb);
         standbyLayer.addView(btnRow);
         btnLive.requestFocus();
+    }
+
+    private void ensureWebPortalBuilt() {
+        if (webPortalLayer != null) return;
+        webPortalLayer = new LinearLayout(this);
+        webPortalLayer.setOrientation(LinearLayout.VERTICAL);
+        webPortalLayer.setBackgroundColor(BG_DARK);
+        webPortalLayer.setVisibility(View.GONE);
+
+        LinearLayout toolbar = new LinearLayout(this);
+        toolbar.setOrientation(LinearLayout.HORIZONTAL);
+        toolbar.setBackgroundColor(CARD_BG);
+        toolbar.setPadding(16, 10, 16, 10);
+        toolbar.setGravity(Gravity.CENTER_VERTICAL);
+
+        Button bLocal = makeTvButton("切换本地播放");
+        bLocal.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { handoffToLocalPlaybackFromUi(); }
+        });
+        Button bReload = makeTvButton("刷新网页");
+        bReload.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { reloadPortalWebView(); }
+        });
+        Button bClearCache = makeTvButton("清除网页缓存");
+        bClearCache.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { clearPortalCacheOnly(); }
+        });
+        Button bReset = makeTvButton("重置网页数据");
+        bReset.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { confirmResetPortalData(); }
+        });
+        Button bDiag = makeTvButton("播放诊断");
+        bDiag.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { closeWebPortal(); openDiagnostics(); }
+        });
+        Button bHome = makeTvButton("返回首页");
+        bHome.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { closeWebPortal(); }
+        });
+
+        toolbar.addView(bLocal);
+        toolbar.addView(bReload);
+        toolbar.addView(bClearCache);
+        toolbar.addView(bReset);
+        toolbar.addView(bDiag);
+        toolbar.addView(bHome);
+
+        webStatusText = new TextView(this);
+        webStatusText.setTextColor(TEXT_SUB);
+        webStatusText.setTextSize(13);
+        webStatusText.setPadding(18, 6, 18, 6);
+        webStatusText.setText("内嵌网页维护工具：清除网页缓存仅清理静态资源缓存，默认保留 Cookie、登录状态、收藏与观看历史。");
+
+        portalWebView = new WebView(this);
+        WebSettings ws = portalWebView.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setDatabaseEnabled(true);
+        ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+        portalWebView.setWebViewClient(new WebViewClient());
+        portalWebView.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void reloadPage() {
+                main.post(new Runnable() { @Override public void run() { reloadPortalWebView(); } });
+            }
+            @JavascriptInterface public void clearWebCache() {
+                main.post(new Runnable() { @Override public void run() { clearPortalCacheOnly(); } });
+            }
+            @JavascriptInterface public void resetAllWebData() {
+                main.post(new Runnable() { @Override public void run() { confirmResetPortalData(); } });
+            }
+            @JavascriptInterface public void handoffLocal() {
+                main.post(new Runnable() { @Override public void run() { handoffToLocalPlaybackFromUi(); } });
+            }
+        }, "PanHomeTVNative");
+
+        webPortalLayer.addView(toolbar, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        webPortalLayer.addView(webStatusText, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        webPortalLayer.addView(portalWebView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(webPortalLayer);
+    }
+
+    private void openWebPortal() {
+        ensureWebPortalBuilt();
+        inWebPortal = true;
+        inDiag = false;
+        inPlayback = false;
+        standbyLayer.setVisibility(View.GONE);
+        diagLayer.setVisibility(View.GONE);
+        playerLayer.setVisibility(View.GONE);
+        webPortalLayer.setVisibility(View.VISIBLE);
+        if (portalWebView.getUrl() == null || portalWebView.getUrl().length() == 0) {
+            portalWebView.loadUrl(cloudClient.getServerUrl());
+        }
+    }
+
+    private void closeWebPortal() {
+        inWebPortal = false;
+        if (webPortalLayer != null) webPortalLayer.setVisibility(View.GONE);
+        standbyLayer.setVisibility(View.VISIBLE);
+    }
+
+    private void reloadPortalWebView() {
+        if (portalWebView == null) return;
+        cloudClient.reportStatusAsync(mediaCtrl);
+        webStatusText.setText("正在刷新网页并保留观看状态…");
+        portalWebView.reload();
+    }
+
+    private void clearPortalCacheOnly() {
+        if (portalWebView == null) return;
+        // Clear ONLY WebView HTTP/resource cache — NEVER delete Cookies, localStorage, IndexedDB, favorites or history!
+        portalWebView.clearCache(true);
+        webStatusText.setText("已清除 WebView 网页静态缓存（已保留登录状态、Cookie、收藏、观看历史与片源配置），正在重新加载…");
+        portalWebView.reload();
+    }
+
+    private void confirmResetPortalData() {
+        new AlertDialog.Builder(this)
+                .setTitle("重置网页数据（二次确认）")
+                .setMessage("此操作将清除所有本地网页数据（包括 Cookie、localStorage、收藏、观看历史与片源配置），确定继续吗？")
+                .setPositiveButton("确定彻底重置", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface dialog, int which) {
+                        if (portalWebView != null) {
+                            portalWebView.clearCache(true);
+                            try { WebStorage.getInstance().deleteAllData(); } catch (Exception ignore) {}
+                            try { CookieManager.getInstance().removeAllCookie(); } catch (Exception ignore) {}
+                            webStatusText.setText("已重置全部网页数据，正在重新加载…");
+                            portalWebView.loadUrl(cloudClient.getServerUrl());
+                        }
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void handoffToLocalPlaybackFromUi() {
+        if (mediaCtrl.getCurrentUrl() != null && mediaCtrl.getCurrentUrl().length() > 0) {
+            closeWebPortal();
+            enterPlaybackView();
+            mediaCtrl.handoffToLocalMode();
+            cloudClient.reportStatusAsync(mediaCtrl);
+        } else {
+            if (webStatusText != null) webStatusText.setText("当前无正在进行的投屏视频可接管，请先播放影片或直播。");
+        }
     }
 
     private void buildDiagnosticsLayer() {
@@ -635,6 +801,12 @@ public class CastActivity extends Activity implements StableMediaController.List
             mediaCtrl.clearPlaybackAndStandby();
         } else if ("repairPlayback".equals(action)) {
             mediaCtrl.repairCurrentPlayback();
+        } else if ("handoffLocal".equals(action)) {
+            mediaCtrl.handoffToLocalMode();
+            cloudClient.reportStatusAsync(mediaCtrl);
+        } else if ("setPlaybackMode".equals(action)) {
+            mediaCtrl.setPlaybackMode(p.optString("playbackMode", "auto"));
+            cloudClient.reportStatusAsync(mediaCtrl);
         } else if ("stop".equals(action)) {
             mediaCtrl.stopAndRelease(true);
         } else if ("seek".equals(action)) {

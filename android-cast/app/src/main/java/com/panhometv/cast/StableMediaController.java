@@ -82,6 +82,10 @@ public final class StableMediaController implements SurfaceHolder.Callback {
     private long lastTelemetryPushMs = 0;
     private int videoWidth = 0;
     private int videoHeight = 0;
+    private int revision = 0;
+    private int bufferedPercent = -1;
+    private String playbackMode = "auto";
+    private boolean localTakeoverMode = false;
 
     // Raw native error preservation (NEVER erased on STOPPED/IDLE)
     private int lastErrorWhat = 0;
@@ -118,6 +122,39 @@ public final class StableMediaController implements SurfaceHolder.Callback {
 
     public void reloadProfile() {
         this.profile = DeviceProfile.resolve(this.ctx);
+    }
+
+    public int getRevision() { return revision; }
+    public String getPlaybackMode() { return playbackMode; }
+    public void setPlaybackMode(String mode) {
+        if (mode != null && mode.length() > 0) {
+            this.playbackMode = mode;
+            this.revision++;
+        }
+    }
+    public boolean isLocalTakeoverMode() { return localTakeoverMode; }
+    public void handoffToLocalMode() {
+        localTakeoverMode = true;
+        revision++;
+        if (listener != null) {
+            listener.onStateChanged(state, "已切换为电视本地播放 · 请使用电视遥控器控制");
+        }
+    }
+    public int getBufferedSec() {
+        int dur = getDurationSec();
+        if (bufferedPercent < 0 || dur <= 0) return -1;
+        int cur = getPositionSec();
+        int totalBuf = Math.round((dur * bufferedPercent) / 100f);
+        return Math.max(0, totalBuf - cur);
+    }
+    public String getProtocol() {
+        String u = (sourceIndex >= 0 && sourceIndex < urls.size()) ? urls.get(sourceIndex) : "";
+        if (u != null && u.toLowerCase().contains(".m3u8")) return "HLS";
+        if (u != null && u.toLowerCase().contains(".mp4")) return "MP4";
+        return u != null && u.length() > 0 ? "HTTP" : "N/A";
+    }
+    public String getCurrentUrl() {
+        return (sourceIndex >= 0 && sourceIndex < urls.size()) ? urls.get(sourceIndex) : "";
     }
 
     public DeviceProfile getProfile() { return profile; }
@@ -471,6 +508,13 @@ public final class StableMediaController implements SurfaceHolder.Callback {
                 }
             });
 
+            mp.setOnBufferingUpdateListener(new MediaPlayer.OnBufferingUpdateListener() {
+                @Override public void onBufferingUpdate(MediaPlayer m, int percent) {
+                    if (sid != sessionId) return;
+                    bufferedPercent = percent;
+                }
+            });
+
             mp.setOnVideoSizeChangedListener(new MediaPlayer.OnVideoSizeChangedListener() {
                 @Override public void onVideoSizeChanged(MediaPlayer m, int w, int h) {
                     if (sid != sessionId || w <= 0 || h <= 0) return;
@@ -753,6 +797,7 @@ public final class StableMediaController implements SurfaceHolder.Callback {
 
     private void setState(String next, String toast) {
         state = next;
+        revision++;
         lastTelemetryPushMs = System.currentTimeMillis();
         if (listener != null) {
             listener.onStateChanged(next, toast);

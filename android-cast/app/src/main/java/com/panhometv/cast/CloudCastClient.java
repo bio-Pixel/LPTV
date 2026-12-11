@@ -161,6 +161,9 @@ public final class CloudCastClient {
                 try {
                     JSONObject body = new JSONObject();
                     body.put("deviceId", deviceId);
+                    body.put("sessionId", "tv_" + deviceId + "_" + ctrl.getSessionId());
+                    body.put("revision", ctrl.getRevision());
+                    body.put("playbackMode", ctrl.getPlaybackMode());
                     body.put("mediaSessionId", ctrl.getSessionId());
                     body.put("playerState", ctrl.getState());
                     body.put("mediaType", ctrl.getMediaType());
@@ -183,6 +186,16 @@ public final class CloudCastClient {
                     body.put("errorWhat", ctrl.getLastErrorWhat());
                     body.put("errorExtra", ctrl.getLastErrorExtra());
                     body.put("errorStage", ctrl.getLastErrorStage());
+                    body.put("androidRelease", Build.VERSION.RELEASE);
+                    body.put("sdkInt", Build.VERSION.SDK_INT);
+                    body.put("playerName", "Android MediaPlayer (API 19 Native)");
+                    body.put("decodeMode", "HW (SurfaceView)");
+                    body.put("protocol", ctrl.getProtocol());
+                    body.put("activePlayerCount", ctrl.getActivePlayerCount());
+                    body.put("viaRelay", ctrl.getCurrentUrl().contains("/api/relay/stream"));
+                    if (ctrl.getBufferedSec() >= 0) {
+                        body.put("bufferedSec", ctrl.getBufferedSec());
+                    }
                     body.put("errorMessage", ctrl.getLastErrorMessage());
                     body.put("bufferingCount", ctrl.getBufferingCount());
                     body.put("totalBufferingMs", ctrl.getTotalBufferingMs());
@@ -284,7 +297,7 @@ public final class CloudCastClient {
             body.put("sdkInt", Build.VERSION.SDK_INT);
             body.put("profile", prof.id);
             body.put("installUuid", DeviceProfile.getOrCreateInstallUuid(ctx));
-            body.put("appVersion", "0.4");
+            body.put("appVersion", "0.5");
             if (deviceId.length() > 0) body.put("deviceId", deviceId);
             if (forceNewCode) body.put("forceNewCode", true);
             long t0 = System.currentTimeMillis();
