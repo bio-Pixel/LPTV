@@ -646,6 +646,54 @@ function createGatewayServer() {
         return sendJSON(req, res, 200, Object.assign({ ok: true, reachable: !!authInfo.ok }, getStatsSnapshot()));
       }
 
+      if (p === '/api/gateway/cast-health' && req.method === 'GET') {
+        const t0 = Date.now();
+        const target = new URL(CLOUD_CONTROL_URL + '/api/cast/traffic');
+        const mod = target.protocol === 'https:' ? https : http;
+        const result = await new Promise((resolve) => {
+          let connected = false;
+          const upReq = mod.request({
+            protocol: target.protocol,
+            hostname: target.hostname,
+            port: target.port || (target.protocol === 'https:' ? 443 : 80),
+            path: target.pathname,
+            method: 'GET',
+            headers: { 'Accept': 'application/json', 'Connection': 'close' },
+            agent: false,
+            timeout: 8000
+          }, (upRes) => {
+            const chunks = [];
+            upRes.on('data', (c) => chunks.push(c));
+            upRes.on('end', () => {
+              let json = null;
+              try { json = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch {}
+              resolve({
+                ok: upRes.statusCode >= 200 && upRes.statusCode < 300,
+                tcpConnected: true,
+                httpStatus: upRes.statusCode || 502,
+                latencyMs: Date.now() - t0,
+                endpoint: CLOUD_CONTROL_URL,
+                registryAvailable: !!(json && typeof json.uptimeSec === 'number'),
+                lastSuccessAt: Date.now(),
+                error: upRes.statusCode >= 200 && upRes.statusCode < 300 ? '' : ('HTTP ' + upRes.statusCode)
+              });
+            });
+          });
+          upReq.on('socket', (sock) => {
+            sock.on('connect', () => { connected = true; });
+          });
+          upReq.on('timeout', () => {
+            upReq.destroy();
+            resolve({ ok: false, tcpConnected: connected, httpStatus: 504, latencyMs: Date.now() - t0, endpoint: CLOUD_CONTROL_URL, error: '云端投屏请求超时', errorCode: 'ETIMEDOUT' });
+          });
+          upReq.on('error', (e) => {
+            resolve({ ok: false, tcpConnected: connected, httpStatus: 502, latencyMs: Date.now() - t0, endpoint: CLOUD_CONTROL_URL, error: '本地网关无法连接云端投屏服务: ' + e.message, errorCode: e.code || 'ERR' });
+          });
+          upReq.end();
+        });
+        return sendJSON(req, res, result.ok ? 200 : 502, result);
+      }
+
       if (p === '/api/lan/stats' && req.method === 'GET') {
         return sendJSON(req, res, 200, getStatsSnapshot());
       }
@@ -935,12 +983,42 @@ function createGatewayServer() {
 
       // 5. Control-plane forwarding for /api/remote/* and /api/cast/* to Alibaba Cloud Cast Hub (JSON control only, zero video)
       if (p.startsWith('/api/remote/') || p.startsWith('/api/cast/')) {
+        const reqId = 'gw_' + Date.now() + '_' + crypto.randomBytes(3).toString('hex');
+        const t0 = Date.now();
+        const maxBytes = p === '/api/remote/stt' ? (2 * 1024 * 1024) : 131072;
+        const bodyBuf = await new Promise((resolve, reject) => {
+          if (req.method === 'GET' || req.method === 'HEAD') return resolve(Buffer.alloc(0));
+          const chunks = [];
+          let total = 0;
+          req.on('data', (c) => {
+            total += c.length;
+            if (total > maxBytes) {
+              req.destroy();
+              reject(Object.assign(new Error('控制请求体过大'), { httpStatus: 413 }));
+              return;
+            }
+            chunks.push(c);
+          });
+          req.on('end', () => resolve(Buffer.concat(chunks)));
+          req.on('error', (err) => reject(Object.assign(err, { httpStatus: 400 })));
+        });
+
         const target = new URL(CLOUD_CONTROL_URL + req.url);
         const mod = target.protocol === 'https:' ? https : http;
-        const fwdHeaders = { 'Accept': 'application/json' };
+        const fwdHeaders = {
+          'Accept': 'application/json',
+          'Connection': 'close',
+          'X-Request-Id': reqId
+        };
         if (req.headers['content-type']) fwdHeaders['Content-Type'] = req.headers['content-type'];
         if (req.headers['x-remote-token']) fwdHeaders['X-Remote-Token'] = req.headers['x-remote-token'];
         if (req.headers['x-device-token']) fwdHeaders['X-Device-Token'] = req.headers['x-device-token'];
+        if (bodyBuf.length > 0) {
+          fwdHeaders['Content-Length'] = bodyBuf.length;
+        }
+
+        let socketConnected = false;
+        let headersReceived = false;
         const upReq = mod.request({
           protocol: target.protocol,
           hostname: target.hostname,
@@ -948,19 +1026,71 @@ function createGatewayServer() {
           path: target.pathname + target.search,
           method: req.method,
           headers: fwdHeaders,
-          agent: target.protocol === 'https:' ? httpsAgent : httpAgent,
+          // Use a fresh connection for control-plane requests to prevent stale keep-alive socket hang ups
+          agent: false,
           timeout: 32000
         }, (upRes) => {
-          applyCors(req, res);
-          const outH = { 'Content-Type': upRes.headers['content-type'] || 'application/json; charset=utf-8' };
-          if (upRes.headers['content-length']) outH['Content-Length'] = upRes.headers['content-length'];
-          res.writeHead(upRes.statusCode || 502, outH);
-          upRes.pipe(res);
+          headersReceived = true;
+          const resChunks = [];
+          upRes.on('data', (c) => resChunks.push(c));
+          upRes.on('end', () => {
+            const outBuf = Buffer.concat(resChunks);
+            applyCors(req, res);
+            res.writeHead(upRes.statusCode || 502, {
+              'Content-Type': upRes.headers['content-type'] || 'application/json; charset=utf-8',
+              'Content-Length': outBuf.length,
+              'Cache-Control': 'no-store',
+              'X-Request-Id': reqId
+            });
+            res.end(req.method === 'HEAD' ? undefined : outBuf);
+          });
         });
-        req.on('close', () => { try { upReq.destroy(); } catch {} });
-        upReq.on('timeout', () => { upReq.destroy(); if (!res.headersSent) sendJSON(req, res, 504, { error: '云端投屏控制超时' }); });
-        upReq.on('error', (e) => { if (!res.headersSent) sendJSON(req, res, 502, { error: '云端投屏控制不可达: ' + e.message }); });
-        req.pipe(upReq);
+
+        upReq.on('socket', (sock) => {
+          sock.on('connect', () => { socketConnected = true; });
+        });
+        // IMPORTANT: Watch res.on('close') when response is NOT finished — NEVER req.on('close')!
+        res.on('close', () => {
+          if (!res.writableEnded) {
+            try { upReq.destroy(); } catch {}
+          }
+        });
+        upReq.on('timeout', () => {
+          upReq.destroy();
+          if (!res.headersSent) {
+            sendJSON(req, res, 504, {
+              error: '云端投屏请求超时',
+              requestId: reqId,
+              upstream: CLOUD_CONTROL_URL + p,
+              elapsedMs: Date.now() - t0,
+              socketConnected,
+              headersReceived
+            });
+          }
+        });
+        upReq.on('error', (e) => {
+          if (!res.headersSent) {
+            const code = e.code || '';
+            let label = '本地网关无法连接云端投屏服务';
+            if (code === 'ECONNRESET' || /socket hang up/i.test(e.message || '')) {
+              label = '云端投屏连接被重置';
+            } else if (code === 'ETIMEDOUT') {
+              label = '云端投屏请求超时';
+            }
+            sendJSON(req, res, 502, {
+              error: label + ' (' + (code || e.message) + ')',
+              errorCode: code || 'UPSTREAM_ERR',
+              rawError: e.message || '',
+              requestId: reqId,
+              upstream: CLOUD_CONTROL_URL + p,
+              elapsedMs: Date.now() - t0,
+              socketConnected,
+              headersReceived
+            });
+          }
+        });
+        if (bodyBuf.length > 0) upReq.write(bodyBuf);
+        upReq.end();
         return;
       }
 

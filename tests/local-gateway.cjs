@@ -200,5 +200,68 @@ function test(name, fn) {
     assert.ok(detailErr && detailErr.indexOf('影片详情参数错误') >= 0 && detailErr.indexOf('榜单') < 0, 'Must not mislabel detail 400 as hot-list error');
   });
 
+  await test('6. Local Gateway forwards POST /api/remote/pair & GET /api/cast/status to cloud Cast hub without socket hang up', async function () {
+    var bridge = require(path.join(root, 'home-tv-bridge.js'));
+    var cloudSrv = bridge.createServer();
+    await new Promise(function (resolve) { cloudSrv.listen(0, '127.0.0.1', resolve); });
+    var cloudPort = cloudSrv.address().port;
+
+    // Reload local-gateway with CLOUD_CONTROL_URL pointing to our local cloudSrv
+    process.env.CLOUD_CONTROL_URL = 'http://127.0.0.1:' + cloudPort;
+    delete require.cache[require.resolve(path.join(root, 'local-gateway', 'local-gateway.js'))];
+    var gw2 = require(path.join(root, 'local-gateway', 'local-gateway.js'));
+    var localSrv = gw2.createGatewayServer();
+    await new Promise(function (resolve) { localSrv.listen(0, '127.0.0.1', resolve); });
+    var localPort = localSrv.address().port;
+
+    function reqJson(port, method, p, body, headers) {
+      return new Promise(function (resolve, reject) {
+        var data = body ? JSON.stringify(body) : null;
+        var h = Object.assign({}, headers || {});
+        if (data) { h['Content-Type'] = 'application/json'; h['Content-Length'] = Buffer.byteLength(data); }
+        var r = http.request({ hostname: '127.0.0.1', port: port, path: p, method: method, headers: h }, function (res) {
+          var chunks = [];
+          res.on('data', function (c) { chunks.push(c); });
+          res.on('end', function () {
+            var json = {};
+            try { json = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch (ignore) {}
+            resolve({ status: res.statusCode, json: json });
+          });
+        });
+        r.on('error', reject);
+        if (data) r.write(data);
+        r.end();
+      });
+    }
+
+    try {
+      // Register TV directly on cloud hub
+      var reg = await reqJson(cloudPort, 'POST', '/api/remote/register', { clientType: 'android-cast-receiver', deviceName: 'Changhong-55Q2F' });
+      assert.equal(reg.status, 200);
+
+      // Pair through LOCAL GATEWAY (must NOT socket hang up!)
+      var pairBad = await reqJson(localPort, 'POST', '/api/remote/pair', { code: '999999', deviceName: 'Local-iPad' });
+      assert.equal(pairBad.status, 401, 'Invalid code must return 401 from cloud, not 502 socket hang up');
+
+      var pairOk = await reqJson(localPort, 'POST', '/api/remote/pair', { code: reg.json.pairCode, deviceName: 'Local-iPad' });
+      assert.equal(pairOk.status, 200, 'Valid pairing through local gateway must return 200');
+      assert.ok(pairOk.json.remoteToken, 'Must receive remoteToken from cloud hub');
+
+      // Authenticated GET /api/cast/status through local gateway
+      var st = await reqJson(localPort, 'GET', '/api/cast/status', null, { 'X-Remote-Token': pairOk.json.remoteToken });
+      assert.equal(st.status, 200);
+      assert.equal(st.json.connected, true);
+
+      // Independent Cloud Cast health check
+      var ch = await reqJson(localPort, 'GET', '/api/gateway/cast-health');
+      assert.equal(ch.status, 200);
+      assert.equal(ch.json.ok, true);
+      assert.equal(ch.json.registryAvailable, true);
+    } finally {
+      await new Promise(function (resolve) { localSrv.close(resolve); });
+      await new Promise(function (resolve) { cloudSrv.close(resolve); });
+    }
+  });
+
   console.log(passed + ' local gateway & dual-resolver checks passed');
 }());

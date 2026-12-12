@@ -400,6 +400,37 @@
         w.TVResolverHub.testCloud(renderResolverHealth);
       };
     }
+    if (el('btn-test-cast-cloud')) {
+      el('btn-test-cast-cloud').onclick = function () {
+        var pre = el('resolver-health-pre');
+        if (pre) { pre.textContent = '正在独立检测云端投屏控制中心连通性…'; }
+        var xhr = new XMLHttpRequest();
+        var t0 = Date.now();
+        var isLocal = !!(w.location && /^192\.168\.|^10\.|^127\.0\.0\.1|^localhost/i.test(w.location.hostname || ''));
+        var url = isLocal ? '/api/gateway/cast-health' : '/api/cast/traffic';
+        xhr.open('GET', url, true);
+        xhr.timeout = 8000;
+        xhr.onload = function () {
+          var ms = Date.now() - t0;
+          var data = null;
+          try { data = JSON.parse(xhr.responseText || '{}'); } catch (ignore) {}
+          if (pre) {
+            if (xhr.status >= 200 && xhr.status < 300 && data) {
+              pre.textContent =
+                '[云端投屏控制检测] 状态: 正常 (HTTP ' + xhr.status + ') | 延迟: ' + (data.latencyMs || ms) + 'ms\n' +
+                '权威控制中心: ' + (data.endpoint || 'http://8.145.55.35:8081') + ' | 设备注册表: ' + ((data.registryAvailable || typeof data.uptimeSec === 'number') ? '可用' : '未知') + '\n' +
+                '最近成功时间: ' + new Date().toLocaleTimeString();
+            } else {
+              pre.textContent = '[云端投屏控制检测] 异常 (HTTP ' + xhr.status + ')：' + ((data && data.error) || '请检查网络连接');
+            }
+          }
+        };
+        xhr.onerror = xhr.ontimeout = function () {
+          if (pre) { pre.textContent = '[云端投屏控制检测] 连接失败或超时，请检查本地网关与公网连接。'; }
+        };
+        xhr.send();
+      };
+    }
     if (el('btn-auto-fastest')) {
       el('btn-auto-fastest').onclick = function () {
         if (el('resolver-health-pre')) { el('resolver-health-pre').textContent = '正在并行测速并选择最快可用线路…'; }
