@@ -883,6 +883,37 @@ function createGatewayServer() {
         return;
       }
 
+      // 5. Control-plane forwarding for /api/remote/* and /api/cast/* to Alibaba Cloud Cast Hub (JSON control only, zero video)
+      if (p.startsWith('/api/remote/') || p.startsWith('/api/cast/')) {
+        const target = new URL(CLOUD_CONTROL_URL + req.url);
+        const mod = target.protocol === 'https:' ? https : http;
+        const fwdHeaders = { 'Accept': 'application/json' };
+        if (req.headers['content-type']) fwdHeaders['Content-Type'] = req.headers['content-type'];
+        if (req.headers['x-remote-token']) fwdHeaders['X-Remote-Token'] = req.headers['x-remote-token'];
+        if (req.headers['x-device-token']) fwdHeaders['X-Device-Token'] = req.headers['x-device-token'];
+        const upReq = mod.request({
+          protocol: target.protocol,
+          hostname: target.hostname,
+          port: target.port || (target.protocol === 'https:' ? 443 : 80),
+          path: target.pathname + target.search,
+          method: req.method,
+          headers: fwdHeaders,
+          agent: target.protocol === 'https:' ? httpsAgent : httpAgent,
+          timeout: 32000
+        }, (upRes) => {
+          applyCors(req, res);
+          const outH = { 'Content-Type': upRes.headers['content-type'] || 'application/json; charset=utf-8' };
+          if (upRes.headers['content-length']) outH['Content-Length'] = upRes.headers['content-length'];
+          res.writeHead(upRes.statusCode || 502, outH);
+          upRes.pipe(res);
+        });
+        req.on('close', () => { try { upReq.destroy(); } catch {} });
+        upReq.on('timeout', () => { upReq.destroy(); if (!res.headersSent) sendJSON(req, res, 504, { error: '云端投屏控制超时' }); });
+        upReq.on('error', (e) => { if (!res.headersSent) sendJSON(req, res, 502, { error: '云端投屏控制不可达: ' + e.message }); });
+        req.pipe(upReq);
+        return;
+      }
+
       if (p.startsWith('/api/')) {
         return sendJSON(req, res, 404, { error: '未知网关 API 路径' });
       }

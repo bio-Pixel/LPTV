@@ -108,7 +108,12 @@
       state.activeResolver = 'local-i3';
       return getLocalBase();
     }
-    // Auto mode: prefer local-i3 ONLY when verified available and not in cooldown
+    // If page itself is already served by the local Intel i3 gateway, ALWAYS stay same-origin in auto mode!
+    if (isServedFromLocalGateway()) {
+      state.activeResolver = 'local-i3';
+      return '';
+    }
+    // Auto mode from cloud page: prefer local-i3 ONLY when verified available and not in cooldown
     if (state.localHealth.available && state.localHealth.verified && Date.now() >= state.localCooldownUntil) {
       state.activeResolver = 'local-i3';
       return getLocalBase();
@@ -289,6 +294,9 @@
   }
 
   loadPrefs();
+  if (isServedFromLocalGateway()) {
+    w.setTimeout(function () { testLocal(); }, 50);
+  }
 
   w.TVResolverHub = {
     getState: function () { return state; },
