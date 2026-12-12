@@ -356,6 +356,59 @@
       if (el('tv-settings-status')) { el('tv-settings-status').textContent = '已更新默认电视投屏模式：' + this.options[this.selectedIndex].text; }
     };
   }
+  function renderResolverHealth() {
+    var pre = el('resolver-health-pre');
+    if (!pre || !w.TVResolverHub) { return; }
+    var st = w.TVResolverHub.getState();
+    var lh = st.localHealth;
+    var ch = st.cloudHealth;
+    var ls = lh.stats;
+    var fmtTs = function (t) { return t ? new Date(t).toLocaleTimeString() : '无'; };
+    pre.textContent =
+      '当前生效解析线路: ' + (st.activeResolver === 'local-i3' ? 'Intel i3 本地解析' : '阿里云远程解析') + ' (偏好: ' + st.resolverPref + ')  |  传输模式: ' + st.deliveryMode + '\n' +
+      '[Intel i3 本地] 可用: ' + (lh.available ? '是' : '否') + ' | 认证: ' + (lh.verified ? '已通过' : '未认证') + ' | 延迟: ' + (lh.latencyMs !== null ? (lh.latencyMs + 'ms') : 'N/A') + ' | 最近成功: ' + fmtTs(lh.lastSuccessAt) + (lh.lastError ? (' | 备注: ' + lh.lastError) : '') + '\n' +
+      '[阿里云远程] 可用: ' + (ch.available ? '是' : '否') + ' | 认证: ' + (ch.verified ? '已通过' : '未认证') + ' | 延迟: ' + (ch.latencyMs !== null ? (ch.latencyMs + 'ms') : 'N/A') + ' | 最近成功: ' + fmtTs(ch.lastSuccessAt) + '\n' +
+      (ls ? ('[i3 网关遥测] 缓存 ' + ls.bufferedSec + 's (' + ls.cachedSegments + '片) | 命中率 ' + (ls.cacheHitRatio !== null ? (ls.cacheHitRatio + '%') : 'N/A') + ' | RAM ' + Math.round((ls.ramCacheBytes || 0) / 1048576) + '/' + Math.round((ls.ramCacheLimitBytes || 0) / 1048576) + 'MB | CPU~' + ls.cpuPercentEst + '% | 空闲内存 ' + ls.freeRamMb + 'MB | 活跃会话 ' + ls.activeSessions) : '[i3 网关遥测] 等待测试连接（若笔记本未开机，自动无缝使用阿里云解析）');
+  }
+  if (w.TVResolverHub) {
+    var rSt = w.TVResolverHub.getState();
+    if (el('ui-resolver-pref')) {
+      el('ui-resolver-pref').value = rSt.resolverPref;
+      el('ui-resolver-pref').onchange = function () { w.TVResolverHub.setResolverPref(this.value); renderResolverHealth(); };
+    }
+    if (el('ui-delivery-mode')) {
+      el('ui-delivery-mode').value = rSt.deliveryMode;
+      el('ui-delivery-mode').onchange = function () { w.TVResolverHub.setDeliveryMode(this.value); renderResolverHealth(); };
+    }
+    if (el('ui-prebuf-profile')) {
+      el('ui-prebuf-profile').value = rSt.prebufferProfile;
+      el('ui-prebuf-profile').onchange = function () { w.TVResolverHub.setPrebufferProfile(this.value); renderResolverHealth(); };
+    }
+    if (el('ui-local-gw-url')) {
+      el('ui-local-gw-url').value = rSt.localGatewayUrl;
+      el('ui-local-gw-url').onchange = function () { w.TVResolverHub.setLocalGatewayUrl(this.value); renderResolverHealth(); };
+    }
+    if (el('btn-test-local')) {
+      el('btn-test-local').onclick = function () {
+        if (el('resolver-health-pre')) { el('resolver-health-pre').textContent = '正在测试 Intel i3 本地网关…'; }
+        w.TVResolverHub.testLocal(renderResolverHealth);
+      };
+    }
+    if (el('btn-test-cloud')) {
+      el('btn-test-cloud').onclick = function () {
+        if (el('resolver-health-pre')) { el('resolver-health-pre').textContent = '正在测试阿里云解析线路…'; }
+        w.TVResolverHub.testCloud(renderResolverHealth);
+      };
+    }
+    if (el('btn-auto-fastest')) {
+      el('btn-auto-fastest').onclick = function () {
+        if (el('resolver-health-pre')) { el('resolver-health-pre').textContent = '正在并行测速并选择最快可用线路…'; }
+        w.TVResolverHub.autoPickFastest(renderResolverHealth);
+      };
+    }
+    w.TVResolverHub.onChange(renderResolverHealth);
+    renderResolverHealth();
+  }
   if (el('ui-disconnect-resume') && w.TVVodStore) {
     el('ui-disconnect-resume').value = w.TVVodStore.getDisconnectResumeMode();
     el('ui-disconnect-resume').onchange = function () {

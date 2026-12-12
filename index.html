@@ -427,6 +427,41 @@
                 <option value="legacy_cast">传统 Cast</option>
               </select>
             </div>
+            <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);">
+              <strong style="font-size:15px;color:#ff9f0a;">网络与播放线路（Intel i3 本地解析 / 混合局域网加速）</strong>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <label for="ui-resolver-pref" style="min-width:110px;">元数据解析线路</label>
+                <select id="ui-resolver-pref" style="flex:1;min-width:180px;">
+                  <option value="auto">自动选择（本地优先，离线回退云端）</option>
+                  <option value="local-i3">Intel i3 本地解析 (192.168.10.70)</option>
+                  <option value="cloud">阿里云远程解析 (8.145.55.35)</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <label for="ui-delivery-mode" style="min-width:110px;">视频流传输模式</label>
+                <select id="ui-delivery-mode" style="flex:1;min-width:180px;">
+                  <option value="direct">Mode A：直连片源（默认轻量）</option>
+                  <option value="lan_relay">Mode B：Intel i3 局域网中转</option>
+                  <option value="lan_prebuffer">Mode C：Intel i3 局域网预缓冲</option>
+                </select>
+                <select id="ui-prebuf-profile" style="min-width:120px;">
+                  <option value="fast">快速 (5s)</option>
+                  <option value="balanced">均衡 (15s)</option>
+                  <option value="stable">稳定 (30s)</option>
+                  <option value="extended">长缓存 (60s)</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <label for="ui-local-gw-url" style="min-width:110px;">本地网关地址</label>
+                <input id="ui-local-gw-url" type="text" value="http://192.168.10.70:8081" style="flex:1;min-width:200px;padding:6px 10px;border-radius:8px;background:rgba(0,0,0,0.35);color:#fff;border:1px solid rgba(255,255,255,0.2);">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btn-test-local" class="btn-glass-sm">测试本地线路</button>
+                <button type="button" id="btn-test-cloud" class="btn-glass-sm">测试云端线路</button>
+                <button type="button" id="btn-auto-fastest" class="btn-glass-sm btn-orange-outline">自动选择最快可用线路</button>
+              </div>
+              <pre id="resolver-health-pre" class="diag-pre" style="margin:4px 0 0;font-size:12px;">点击上方按钮检测 Intel i3 本地网关与阿里云解析线路状态…</pre>
+            </div>
             <div class="setting-row">
               <label for="ui-disconnect-resume">断开投屏后本机行为</label>
               <select id="ui-disconnect-resume">
@@ -920,15 +955,16 @@
   <script src="updater.js?v=3.0.0"></script>
   <script src="calendar.js?v=3.0.0"></script>
   <script src="weather.js?v=4.3.0"></script>
-  <script src="libretv.js?v=3.4.0"></script>
+  <script src="resolver-hub.js?v=4.8.0"></script>
+  <script src="libretv.js?v=4.8.0"></script>
   <script src="tv.js?v=4.3.1"></script>
   <script src="vod-player.js?v=4.7.0"></script>
   <script src="cinema.js?v=4.7.1"></script>
-  <script src="ui.js?v=4.7.0"></script>
+  <script src="ui.js?v=4.8.0"></script>
   <script src="artwork.js?v=3.5.0"></script>
   <script src="voice-nlu.js?v=4.3.0"></script>
   <script src="cloud-remote.js?v=4.2.3"></script>
-  <script src="cast.js?v=4.7.0"></script>
+  <script src="cast.js?v=4.8.0"></script>
   <script src="keys.js?v=3.0.0"></script>
   <script src="pair.js?v=pair3"></script>
   <script src="movies.js?v=4.1.2"></script>

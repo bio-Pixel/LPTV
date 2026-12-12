@@ -1,0 +1,16 @@
+[Unit]
+Description=Pan Home TV Local Gateway (Intel i3 Resolver & LAN Prebuffer)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/pan-home-tv/local-gateway
+EnvironmentFile=/opt/pan-home-tv/local-gateway/.env
+ExecStart=/usr/bin/node /opt/pan-home-tv/local-gateway/local-gateway.js
+Restart=always
+RestartSec=3
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

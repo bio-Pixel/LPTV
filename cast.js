@@ -359,12 +359,17 @@
           '<button type="button" id="cast-con-stop" class="btn-glass">停止投屏</button>' +
         '</div>' +
         '<div class="cast-sub-section" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<span class="cast-sub-title" style="margin:0;">播放模式：</span>' +
-          '<select id="cast-mode-select" class="glass-select" style="min-width:140px;padding:6px 10px;">' +
-            '<option value="auto">自动（推荐）</option>' +
-            '<option value="tv_direct">TV 原生直连</option>' +
-            '<option value="lan_relay">局域网代理</option>' +
-            '<option value="legacy_cast">传统 Cast</option>' +
+          '<span class="cast-sub-title" style="margin:0;">视频传输模式：</span>' +
+          '<select id="cast-delivery-select" class="glass-select" style="min-width:160px;padding:6px 10px;">' +
+            '<option value="direct">Mode A：直连片源（默认）</option>' +
+            '<option value="lan_relay">Mode B：Intel i3 局域网中转</option>' +
+            '<option value="lan_prebuffer">Mode C：Intel i3 局域网预缓冲</option>' +
+          '</select>' +
+          '<select id="cast-prebuf-select" class="glass-select" style="min-width:110px;padding:6px 10px;">' +
+            '<option value="fast">快速 5s</option>' +
+            '<option value="balanced">均衡 15s</option>' +
+            '<option value="stable">稳定 30s</option>' +
+            '<option value="extended">长缓存 60s</option>' +
           '</select>' +
           '<span id="cast-mode-hint" class="hint" style="margin:0;font-size:12px;"></span>' +
         '</div>' +
@@ -420,23 +425,57 @@
     el('cast-con-resume-local').onclick = function () { disconnectAndResumeLocally(); };
     el('cast-con-clear').onclick = function () { clearPlaybackKeepConnection(); };
     el('cast-con-stop').onclick = function () { stopCasting(); };
-    var modeSel = el('cast-mode-select');
-    if (modeSel) {
-      if (w.TVVodStore && w.TVVodStore.getPlaybackMode) {
-        modeSel.value = w.TVVodStore.getPlaybackMode();
+    var delSel = el('cast-delivery-select');
+    var pbSel = el('cast-prebuf-select');
+    if (delSel && w.TVResolverHub) {
+      delSel.value = w.TVResolverHub.getState().deliveryMode || 'direct';
+      if (pbSel) {
+        pbSel.value = w.TVResolverHub.getState().prebufferProfile || 'balanced';
+        pbSel.hidden = delSel.value !== 'lan_prebuffer';
       }
-      modeSel.onchange = function () {
-        var nextMode = modeSel.value;
-        if (w.TVVodStore && w.TVVodStore.setPlaybackMode) {
-          w.TVVodStore.setPlaybackMode(nextMode);
+      function applyDeliverySwitch() {
+        var nextDelivery = delSel.value;
+        var nextProf = pbSel ? pbSel.value : 'balanced';
+        w.TVResolverHub.setDeliveryMode(nextDelivery);
+        w.TVResolverHub.setPrebufferProfile(nextProf);
+        if (pbSel) { pbSel.hidden = nextDelivery !== 'lan_prebuffer'; }
+        // Preserve current TV, series, episode, provider, playback position & paused state!
+        if (activeReceiver && activeMedia && activeMedia.mediaType === 'vod' && activeMedia.episodes && activeMedia.episodes.length) {
+          var curIdx = (activeStatus && typeof activeStatus.episodeIndex === 'number') ? activeStatus.episodeIndex : (activeMedia.episodeIndex || 0);
+          var ep = activeMedia.episodes[curIdx] || activeMedia.episodes[0];
+          if (ep && ep.url) {
+            var posMs = (activeStatus && activeStatus.positionMs) || 0;
+            var wasPaused = !!(activeStatus && activeStatus.playerState === 'PAUSED');
+            if (el('cast-mode-hint')) { el('cast-mode-hint').textContent = '正在无感切换传输链路并保持进度…'; }
+            w.TVResolverHub.resolveDeliveryUrl(ep.url, { deliveryMode: nextDelivery, prebufferProfile: nextProf }, function (res) {
+              if (el('cast-mode-hint')) {
+                el('cast-mode-hint').textContent = res.fallbackNotice || ('已切换至 ' + (res.deliveryMode === 'direct' ? '直连模式' : (res.deliveryMode === 'lan_prebuffer' ? ('Intel i3 预缓冲 ' + nextProf) : 'Intel i3 局域网中转')));
+              }
+              sendCastCommand('play', {
+                mediaType: 'vod',
+                mediaUrl: res.url,
+                backupUrls: res.viaLocalGateway ? [ep.url] : [],
+                title: activeMedia.title,
+                poster: activeMedia.poster || '',
+                vodId: activeMedia.vodId || '',
+                episodeId: String(curIdx),
+                episodeTitle: ep.name || ('第 ' + (curIdx + 1) + ' 集'),
+                episodeIndex: curIdx,
+                totalEpisodes: activeMedia.episodes.length,
+                sourceName: activeMedia.sourceName || '线路 1',
+                startPositionMs: posMs,
+                preservePaused: wasPaused,
+                episodes: activeMedia.episodes,
+                sources: activeMedia.sources || []
+              });
+            });
+          }
+        } else if (el('cast-mode-hint')) {
+          el('cast-mode-hint').textContent = '已保存传输模式，下次点播投屏生效';
         }
-        if (el('cast-mode-hint')) {
-          el('cast-mode-hint').textContent = '已切换模式，下次起播/换源生效';
-        }
-        if (activeReceiver) {
-          sendCastCommand('setPlaybackMode', { playbackMode: nextMode });
-        }
-      };
+      }
+      delSel.onchange = applyDeliverySwitch;
+      if (pbSel) { pbSel.onchange = applyDeliverySwitch; }
     }
     if (el('cast-copy-diag')) {
       el('cast-copy-diag').onclick = function () {
@@ -830,22 +869,25 @@
       renderConsoleEpisodes();
       var healthPre = el('cast-health-pre');
       if (healthPre) {
-        var modeLabelMap = { auto: '自动（推荐）', tv_direct: 'TV 原生直连', lan_relay: '局域网代理', legacy_cast: '传统 Cast' };
-        var curMode = st.playbackMode || (w.TVVodStore && w.TVVodStore.getPlaybackMode ? w.TVVodStore.getPlaybackMode() : 'auto');
+        var hubSt = (w.TVResolverHub && w.TVResolverHub.getState) ? w.TVResolverHub.getState() : null;
+        var delMap = { direct: 'Mode A: 直连片源', lan_relay: 'Mode B: Intel i3 局域网中转', lan_prebuffer: 'Mode C: Intel i3 局域网预缓冲' };
+        var resName = hubSt ? (hubSt.activeResolver === 'local-i3' ? 'Intel i3 本地解析' : '阿里云远程解析') : '阿里云远程解析';
+        var delName = hubSt ? (delMap[hubSt.deliveryMode] || hubSt.deliveryMode) : 'Mode A: 直连片源';
+        var lStats = (hubSt && hubSt.localHealth && hubSt.localHealth.stats) ? hubSt.localHealth.stats : null;
         var traffic = (w.TVVodStore && w.TVVodStore.getTrafficStats) ? w.TVVodStore.getTrafficStats() : null;
         var lastSyncStr = st.updatedAt ? new Date(st.updatedAt).toLocaleTimeString() : 'N/A';
         healthPre.textContent =
-          '播放模式: ' + (modeLabelMap[curMode] || curMode) + '  |  当前设备: ' + ((activeReceiver && activeReceiver.deviceName) || 'N/A') + '\n' +
-          'Android 版本: ' + (st.androidRelease || 'N/A') + ' (API ' + (st.sdkInt || 'N/A') + ')  |  WebView: ' + (st.webViewVersion || 'N/A') + '\n' +
+          '解析线路: ' + resName + '  |  传输模式: ' + delName + '\n' +
+          '本地网关(i3): ' + (hubSt && hubSt.localHealth.available ? ('在线 ' + hubSt.localHealth.latencyMs + 'ms') : '离线/未启用') + '  |  云端解析: ' + (hubSt && hubSt.cloudHealth.available ? ('在线 ' + hubSt.cloudHealth.latencyMs + 'ms') : '待测') + '\n' +
+          '当前设备: ' + ((activeReceiver && activeReceiver.deviceName) || 'N/A') + '  |  Android: ' + (st.androidRelease || 'N/A') + ' (API ' + (st.sdkInt || 'N/A') + ')\n' +
           '播放器: ' + (st.playerName || 'Android MediaPlayer (API 19 Native)') + '  |  解码: ' + (st.decodeMode || 'HW (SurfaceView)') + '\n' +
-          '协议/编码: ' + (st.protocol || (st.mediaUrl && st.mediaUrl.indexOf('.m3u8') >= 0 ? 'HLS' : 'N/A')) + ' / ' + (st.videoCodec || 'N/A') + '  |  分辨率: ' + (st.videoWidth > 0 ? (st.videoWidth + 'x' + st.videoHeight) : 'N/A') + '\n' +
-          '码率/吞吐: ' + (st.bitrateKbps ? (st.bitrateKbps + ' kbps') : 'N/A') + ' / ' + (st.throughputKbps ? (st.throughputKbps + ' kbps') : 'N/A') + '  |  已缓冲: ' + (typeof st.bufferedSec === 'number' ? (st.bufferedSec + 's') : 'N/A') + '\n' +
-          '卡顿次数: ' + (st.bufferingCount || 0) + ' (累计 ' + Math.round((st.totalBufferingMs || 0) / 1000) + 's)  |  丢帧: ' + (typeof st.droppedFrames === 'number' ? st.droppedFrames : 'N/A') + '  |  Seek: ' + (st.seekCount || 0) + '\n' +
-          '会话进度: ' + (st.episodeTitle || ('第' + ((st.episodeIndex || 0) + 1) + '集')) + ' @ ' + fmtMs(st.positionMs || 0) + ' / ' + fmtMs(st.durationMs || 0) + ' (rev ' + (st.revision || 0) + ')\n' +
-          '传输路径: ' + (st.viaRelay ? '局域网代理' : '电视直连片源（不经过云/OSS）') + '  |  可用内存: ' + (st.freeRamMb ? (st.freeRamMb + ' MB') : 'N/A') + '  |  Wi-Fi: ' + (st.wifiDbm ? (st.wifiDbm + ' dBm') : 'N/A') + '\n' +
-          '播放器(建/释/活): ' + (st.playerCreatedCount || 0) + '/' + (st.playerReleasedCount || 0) + '/' + (st.activePlayerCount || 0) + '  |  运行时长: ' + (st.uptimeSec || 0) + 's  |  同步时间: ' + lastSyncStr + '\n' +
+          '协议/分辨率: ' + (st.protocol || 'N/A') + ' / ' + (st.videoWidth > 0 ? (st.videoWidth + 'x' + st.videoHeight) : 'N/A') + '  |  已缓冲: ' + (typeof st.bufferedSec === 'number' ? (st.bufferedSec + 's') : 'N/A') + '\n' +
+          'Intel i3 缓存: ' + (lStats ? (lStats.bufferedSec + 's (' + lStats.cachedSegments + '片) · 命中率 ' + (lStats.cacheHitRatio !== null ? (lStats.cacheHitRatio + '%') : 'N/A') + ' · 活跃会话 ' + lStats.activeSessions) : 'N/A') + '\n' +
+          'Intel i3 吞吐/资源: 上游 ' + (lStats && lStats.upstreamThroughputKbps ? (lStats.upstreamThroughputKbps + ' kbps') : 'N/A') + ' | 局域网 ' + (lStats && lStats.downstreamThroughputKbps ? (lStats.downstreamThroughputKbps + ' kbps') : 'N/A') + ' | CPU~' + (lStats ? (lStats.cpuPercentEst + '%') : 'N/A') + ' | 空闲内存 ' + (lStats ? (lStats.freeRamMb + 'MB') : 'N/A') + '\n' +
+          '卡顿次数: ' + (st.bufferingCount || 0) + ' (累计 ' + Math.round((st.totalBufferingMs || 0) / 1000) + 's)  |  Seek: ' + (st.seekCount || 0) + '  |  电视内存: ' + (st.freeRamMb ? (st.freeRamMb + ' MB') : 'N/A') + '\n' +
+          '会话进度: ' + (st.episodeTitle || ('第' + ((st.episodeIndex || 0) + 1) + '集')) + ' @ ' + fmtMs(st.positionMs || 0) + ' / ' + fmtMs(st.durationMs || 0) + ' (rev ' + (st.revision || 0) + ' · ' + lastSyncStr + ')\n' +
           '最近原生错误: what=' + (st.errorWhat || st.errorCode || 0) + ' extra=' + (st.errorExtra || 0) + ' stage=' + (st.errorStage || '-') + (st.errorMessage ? (' (' + st.errorMessage + ')') : '') + '\n' +
-          '可观测流量: 信令 ' + (traffic ? Math.round((traffic.signalingBytes || 0) / 1024) : 0) + ' KB (' + (traffic ? (traffic.signalingRequests || 0) : 0) + ' 次) | 局域网 ' + (traffic ? Math.round((traffic.lanBytes || 0) / 1024) : 0) + ' KB | OSS ' + (traffic ? Math.round((traffic.ossBytes || 0) / 1024) : 0) + ' KB';
+          '控制信令: ' + (traffic ? Math.round((traffic.signalingBytes || 0) / 1024) : 0) + ' KB (' + (traffic ? (traffic.signalingRequests || 0) : 0) + ' 次) | 阿里云视频中转: 0 KB (禁止)';
       }
     }
   }

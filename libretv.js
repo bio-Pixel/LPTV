@@ -63,6 +63,9 @@
   loadCfg();
 
   function apiOrigin() {
+    if (w.TVResolverHub && w.TVResolverHub.getActiveVodBase) {
+      return w.TVResolverHub.getActiveVodBase();
+    }
     return statusInfo.usingSameOrigin ? '' : cfg.baseUrl.replace(/\/+$/, '');
   }
 
