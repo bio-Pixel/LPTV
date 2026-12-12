@@ -688,31 +688,81 @@ function createGatewayServer() {
       if (p === '/api/vod/search' && req.method === 'POST') {
         const body = await readJsonBody(req, 16384);
         const wd = String((body && body.wd) || '').trim();
-        if (!wd) return sendJSON(req, res, 400, { error: '请输入搜索关键词' });
+        if (!wd) return sendJSON(req, res, 400, { error: '请输入搜索关键词', stage: 'search_validate' });
         await ensureLocalAuth(false);
-        const selectedSources = (body && Array.isArray(body.sources) && body.sources.length)
-          ? body.sources
-          : localSources.slice(0, 6);
+        const reqSourceKey = body && body.sourceKey ? String(body.sourceKey).trim() : '';
+        let selectedSources;
+        if (body && Array.isArray(body.sources) && body.sources.length) {
+          selectedSources = body.sources;
+        } else if (reqSourceKey && reqSourceKey !== 'all') {
+          selectedSources = localSources.filter((s) => s.key === reqSourceKey);
+          if (!selectedSources.length) {
+            return sendJSON(req, res, 400, { error: '本地解析器中不存在片源: ' + reqSourceKey, stage: 'search_source_resolve' });
+          }
+        } else {
+          selectedSources = localSources;
+        }
         const r = await libreTvRequest('POST', '/api/search', {
           wd,
           sources: selectedSources,
           filterAdult: true
-        }, 18000);
+        }, 20000);
         const data = r.json || {};
         data.resolverId = 'local-i3';
         data.resolverName = 'Intel i3 本地解析';
         data.apiLatencyMs = r.latencyMs;
+        data.searchedSources = selectedSources.map((s) => ({ key: s.key, name: s.name }));
         return sendJSON(req, res, r.status, data);
       }
 
       if (p === '/api/vod/detail' && req.method === 'GET') {
-        const id = reqUrl.searchParams.get('id') || '';
-        const source = reqUrl.searchParams.get('source') || '';
-        if (!id || !source) return sendJSON(req, res, 400, { error: '缺少 id 或 source 参数' });
+        const id = String(reqUrl.searchParams.get('id') || '').trim();
+        const sourceKey = String(reqUrl.searchParams.get('sourceKey') || '').trim();
+        const sourceName = String(reqUrl.searchParams.get('sourceName') || '').trim();
+        const rawSource = String(reqUrl.searchParams.get('source') || '').trim();
+
+        if (!id || /^(undefined|null)$/i.test(id)) {
+          return sendJSON(req, res, 400, { error: '缺少有效的影片 ID (id)', stage: 'detail_validate' });
+        }
         await ensureLocalAuth(false);
-        const r = await libreTvRequest('GET', '/api/detail?id=' + encodeURIComponent(id) + '&source=' + encodeURIComponent(source), null, 12000);
+
+        let resolvedSource = null;
+        if (sourceKey && !/^(undefined|null|local-i3|cloud)$/i.test(sourceKey)) {
+          resolvedSource = localSources.find((s) => s.key === sourceKey) || null;
+        }
+        if (!resolvedSource && rawSource && rawSource !== '[object Object]' && !/^(undefined|null|local-i3|cloud)$/i.test(rawSource)) {
+          try {
+            const parsedSrc = JSON.parse(rawSource);
+            if (parsedSrc && typeof parsedSrc === 'object') {
+              resolvedSource = localSources.find((s) =>
+                (parsedSrc.key && s.key === parsedSrc.key) ||
+                (parsedSrc.url && s.url === parsedSrc.url) ||
+                (parsedSrc.name && s.name === parsedSrc.name)
+              ) || null;
+            }
+          } catch {
+            // If rawSource was passed as a source key string (e.g. env_2), look it up safely
+            resolvedSource = localSources.find((s) => s.key === rawSource || s.name === rawSource) || null;
+          }
+        }
+        if (!resolvedSource && sourceName) {
+          resolvedSource = localSources.find((s) => s.name === sourceName) || null;
+        }
+        if (!resolvedSource) {
+          return sendJSON(req, res, 400, {
+            error: '本地解析器上未找到匹配的已授权片源配置（sourceKey=' + (sourceKey || '空') + ', sourceName=' + (sourceName || '空') + '）',
+            stage: 'detail_source_resolve',
+            resolverId: 'local-i3'
+          });
+        }
+
+        const qs = '?id=' + encodeURIComponent(id) + '&source=' + encodeURIComponent(JSON.stringify(resolvedSource));
+        const r = await libreTvRequest('GET', '/api/detail' + qs, null, 15000);
         const data = r.json || {};
         data.resolverId = 'local-i3';
+        data.sourceKey = resolvedSource.key;
+        data.sourceName = resolvedSource.name;
+        data.sourceConfig = resolvedSource;
         data.apiLatencyMs = r.latencyMs;
         return sendJSON(req, res, r.status, data);
       }

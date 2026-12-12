@@ -89,9 +89,15 @@
     }
   }
 
-  function classifyHttpError(status, parsed) {
+  function classifyHttpError(status, parsed, reqPath) {
     var serverMsg = parsed && parsed.error ? String(parsed.error) : '';
-    if (status === 400) { return 'HTTP 400（参数或榜单 ID 无效）：' + (serverMsg || '请检查请求参数'); }
+    var isDetail = reqPath && reqPath.indexOf('/detail') >= 0;
+    var isTrending = reqPath && (reqPath.indexOf('/trending') >= 0 || reqPath.indexOf('/hot-list') >= 0);
+    if (status === 400) {
+      if (isDetail) { return 'HTTP 400（影片详情参数错误）：' + (serverMsg || '缺少影片 ID 或片源配置'); }
+      if (isTrending) { return 'HTTP 400（榜单 ID 无效）：' + (serverMsg || '请检查榜单参数'); }
+      return 'HTTP 400（请求参数无效）：' + (serverMsg || '请检查请求参数');
+    }
     if (status === 401) { return 'HTTP 401（未登录或会话过期）：' + (serverMsg || '请先输入访问密码登录'); }
     if (status === 404) { return 'HTTP 404（未找到资源）：' + (serverMsg || '当前片源暂无可播地址'); }
     if (status === 429) { return 'HTTP 429（请求过于频繁）：' + (serverMsg || '请 10 分钟后再试'); }
@@ -128,7 +134,7 @@
           return;
         }
         if (xhr.status < 200 || xhr.status >= 300) {
-          done(classifyHttpError(xhr.status, parsed), parsed, xhr.status);
+          done(classifyHttpError(xhr.status, parsed, fullUrl), parsed, xhr.status);
           return;
         }
         if (!parsed) {
@@ -423,19 +429,28 @@
   }
 
   function getDetail(item, done) {
+    if (!item) { done('缺少影片对象', null, 400); return; }
+    var vodId = String(item.vodId || item.mediaId || '').replace(/^\s+|\s+$/g, '');
+    if (!vodId || /^(undefined|null)$/i.test(vodId)) {
+      done('HTTP 400（影片详情参数错误）：缺少有效的影片 ID，无法请求详情', null, 400);
+      return;
+    }
+    var src = findSourceForItem(item);
+    var srcKey = String(item.sourceKey || (src && src.key) || '').replace(/^\s+|\s+$/g, '');
+    var srcName = String(item.sourceName || (src && src.name) || DEFAULT_SOURCE_NAME);
     var path;
-    var srcName = item.sourceName || DEFAULT_SOURCE_NAME;
 
     if (statusInfo.usingVodBridge) {
-      path = '/api/vod/detail?id=' + encodeURIComponent(item.vodId) +
-        (item.sourceKey ? ('&sourceKey=' + encodeURIComponent(item.sourceKey)) : '');
+      path = '/api/vod/detail?id=' + encodeURIComponent(vodId) +
+        (srcKey ? ('&sourceKey=' + encodeURIComponent(srcKey)) : '') +
+        (srcName ? ('&sourceName=' + encodeURIComponent(srcName)) : '') +
+        (src ? ('&source=' + encodeURIComponent(JSON.stringify(src))) : '');
     } else if (isVodLite()) {
-      path = '/api/detail?id=' + encodeURIComponent(item.vodId) + '&source=' + encodeURIComponent(item.sourceKey || '');
+      path = '/api/detail?id=' + encodeURIComponent(vodId) + '&source=' + encodeURIComponent(srcKey);
     } else {
-      var src = findSourceForItem(item);
-      if (!src) { done('缺少该影片对应的源配置', null, 400); return; }
+      if (!src) { done('HTTP 400（影片详情参数错误）：缺少该影片对应的源配置', null, 400); return; }
       srcName = src.name || srcName;
-      path = '/api/detail?id=' + encodeURIComponent(item.vodId) + '&source=' + encodeURIComponent(JSON.stringify(src));
+      path = '/api/detail?id=' + encodeURIComponent(vodId) + '&source=' + encodeURIComponent(JSON.stringify(src));
     }
 
     request('GET', path, null, function (err, data, code) {
@@ -443,7 +458,11 @@
       var info = data.videoInfo || {};
       var cover = w.TV ? w.TV.url(info.cover || item.pic) : '';
       var detail = {
-        vodId: item.vodId,
+        vodId: vodId,
+        sourceKey: data.sourceKey || srcKey,
+        sourceName: String(info.sourceName || data.sourceName || srcName),
+        sourceConfig: data.sourceConfig || src || null,
+        resolverId: data.resolverId || '',
         title: String(info.title || item.name),
         cover: cover,
         poster: posterUrl(cover),
@@ -454,7 +473,6 @@
         director: String(info.director || ''),
         actor: String(info.actor || ''),
         remarks: String(info.remarks || item.remarks || ''),
-        sourceName: String(info.sourceName || srcName),
         episodes: parseEpisodes(data.episodes)
       };
       done(null, detail, code || 200);

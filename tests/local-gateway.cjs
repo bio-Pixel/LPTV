@@ -150,5 +150,55 @@ function test(name, fn) {
     assert.equal(result.fallbackNotice, '本地线路不可用，已切换至直连模式');
   });
 
+  await test('5. VOD detail rejects undefined/local-i3/[object Object] & libretv.js formats detail params & HTTP 400 cleanly', function () {
+    var reqUrls = [];
+    var store = {};
+    var ctx = {
+      window: null,
+      location: { protocol: 'http:', hostname: '192.168.10.70', origin: 'http://192.168.10.70:8081' },
+      localStorage: {
+        getItem: function (k) { return store[k] || null; },
+        setItem: function (k, v) { store[k] = String(v); }
+      },
+      XMLHttpRequest: function () {
+        this.open = function (m, u) { this._url = u; reqUrls.push(u); };
+        this.setRequestHeader = function () {};
+        this.send = function () {
+          if (this._url.indexOf('/api/vod/status') >= 0) {
+            this.status = 200;
+            this.responseText = JSON.stringify({
+              passwordRequired: true,
+              verified: true,
+              version: '2.24.3',
+              defaultSources: [{ key: 'env_4', name: '光速资源', url: 'https://api.guangsuapi.com/api.php/provide/vod', isAdult: false }]
+            });
+          } else {
+            this.status = 400;
+            this.responseText = JSON.stringify({ error: '测试详情错误' });
+          }
+          if (this.onload) this.onload();
+        };
+      },
+      Date: Date, JSON: JSON, Array: Array, Object: Object, String: String,
+      encodeURIComponent: encodeURIComponent, decodeURIComponent: decodeURIComponent
+    };
+    ctx.window = ctx;
+    vm.runInNewContext(fs.readFileSync(path.join(root, 'libretv.js'), 'utf8'), ctx, { filename: 'libretv.js' });
+
+    ctx.LibreTVAdapter.checkStatus(function () {});
+    var missingErr = null;
+    ctx.LibreTVAdapter.getDetail({ vodId: '', sourceKey: 'env_4' }, function (err) { missingErr = err; });
+    assert.ok(missingErr && missingErr.indexOf('影片详情参数错误') >= 0, 'Must reject missing vodId before network call');
+
+    var detailErr = null;
+    ctx.LibreTVAdapter.getDetail({ vodId: '113846', sourceKey: 'env_4', sourceName: '光速资源' }, function (err) { detailErr = err; });
+    var detailUrl = reqUrls[reqUrls.length - 1];
+    assert.ok(detailUrl.indexOf('/api/vod/detail?id=113846') === 0, 'Must build valid id query param');
+    assert.ok(detailUrl.indexOf('sourceKey=env_4') > 0, 'Must include sourceKey');
+    assert.ok(detailUrl.indexOf('source=%7B') > 0, 'Must serialize source config as encoded JSON, never [object Object]');
+    assert.ok(detailUrl.indexOf('[object') < 0, 'Must never contain [object Object]');
+    assert.ok(detailErr && detailErr.indexOf('影片详情参数错误') >= 0 && detailErr.indexOf('榜单') < 0, 'Must not mislabel detail 400 as hot-list error');
+  });
+
   console.log(passed + ' local gateway & dual-resolver checks passed');
 }());

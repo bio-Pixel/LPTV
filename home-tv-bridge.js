@@ -714,8 +714,10 @@ async function handleVodDetail(req, res, reqUrl) {
   }
   const vodId = (reqUrl.searchParams.get('id') || '').trim();
   const sourceKey = (reqUrl.searchParams.get('sourceKey') || '').trim();
-  if (!vodId || !/^[\w-]+$/.test(vodId)) {
-    return sendJSON(res, 400, { error: '无效的视频ID' });
+  const sourceName = (reqUrl.searchParams.get('sourceName') || '').trim();
+  const rawSource = (reqUrl.searchParams.get('source') || '').trim();
+  if (!vodId || /^(undefined|null)$/i.test(vodId) || !/^[\w-]+$/.test(vodId)) {
+    return sendJSON(res, 400, { error: '缺少或无效的视频 ID (id)', stage: 'detail_validate' });
   }
 
   try {
@@ -723,11 +725,36 @@ async function handleVodDetail(req, res, reqUrl) {
     if (!ready.ok) {
       return sendJSON(res, ready.status || 401, { error: ready.error });
     }
-    const source = (sourceKey
-      ? upstreamState.defaultSources.find((s) => s.key === sourceKey)
-      : upstreamState.defaultSources[0]);
+    let source = null;
+    if (sourceKey && !/^(undefined|null|local-i3|cloud)$/i.test(sourceKey)) {
+      source = upstreamState.defaultSources.find((s) => s.key === sourceKey) || null;
+    }
+    if (!source && rawSource && rawSource !== '[object Object]' && !/^(undefined|null|local-i3|cloud)$/i.test(rawSource)) {
+      try {
+        const parsedSrc = JSON.parse(rawSource);
+        if (parsedSrc && typeof parsedSrc === 'object') {
+          source = upstreamState.defaultSources.find((s) =>
+            (parsedSrc.key && s.key === parsedSrc.key) ||
+            (parsedSrc.url && s.url === parsedSrc.url) ||
+            (parsedSrc.name && s.name === parsedSrc.name)
+          ) || null;
+        }
+      } catch {
+        source = upstreamState.defaultSources.find((s) => s.key === rawSource || s.name === rawSource) || null;
+      }
+    }
+    if (!source && sourceName) {
+      source = upstreamState.defaultSources.find((s) => s.name === sourceName) || null;
+    }
+    if (!source && !sourceKey && !rawSource && !sourceName) {
+      source = upstreamState.defaultSources[0] || null;
+    }
     if (!source) {
-      return sendJSON(res, 400, { error: '无效的点播源配置' });
+      return sendJSON(res, 400, {
+        error: '云端解析器上未找到匹配的已授权片源配置（sourceKey=' + (sourceKey || '空') + ', sourceName=' + (sourceName || '空') + '）',
+        stage: 'detail_source_resolve',
+        resolverId: 'cloud'
+      });
     }
 
     const qs = '?id=' + encodeURIComponent(vodId) + '&source=' + encodeURIComponent(JSON.stringify(source));
